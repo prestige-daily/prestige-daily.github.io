@@ -181,7 +181,7 @@ font-size:20px;line-height:1;padding:6px 8px;font-family:inherit}
           <input id="in-phone" type="tel" inputmode="numeric" autocomplete="tel" placeholder="01xxxxxxxxx">
         </div>
         <div class="fld">
-          <label>كود المتابعة (6 أرقام)</label>
+          <label style="display:flex;justify-content:space-between;align-items:baseline;gap:8px">كود المتابعة (6 أرقام) <a href="#" id="go-forgot" class="gold" style="font-weight:700;font-size:12.5px;text-decoration:none">نسيت الكود؟</a></label>
           <input id="in-code" type="tel" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="000000">
         </div>
         <label class="chk"><input type="checkbox" id="in-remember" checked><span>تذكرني على الجهاز</span></label>
@@ -215,6 +215,21 @@ font-size:20px;line-height:1;padding:6px 8px;font-family:inherit}
       <div class="hint">
         الكود مكتوب على فاتورتك تحت الإجمالي: <b>«كود حسابك على التطبيق»</b>.<br>
         مش لاقيه؟ كلم الفرع وهنبعتلك فاتورتك.
+      </div>
+    </div>
+  </section>
+
+  <section id="scr-forgot" class="hide">
+    <div class="loginwrap">
+      <div class="logo"><div class="mark">برستيج</div><div class="sub">حسابي</div></div>
+      <div class="card" style="margin-top:0">
+        <h2>نسيت الكود؟</h2>
+        <div class="muted">اكتب رقم الموبايل اللي بتتعامل بيه مع برستيج، وهنجيبلك الكود بتاعك.</div>
+        <div class="fld"><label>رقم الموبايل</label><input id="fg-phone" type="tel" inputmode="numeric" autocomplete="tel" placeholder="01xxxxxxxxx"></div>
+        <button class="btn" id="btn-forgot">هات الكود</button>
+        <div class="err" id="fg-err"></div>
+        <button class="btn2 hide" id="fg-register">اعمل حساب جديد</button>
+        <button class="btn2" id="fg-back">رجوع للدخول</button>
       </div>
     </div>
   </section>
@@ -397,6 +412,11 @@ font-size:20px;line-height:1;padding:6px 8px;font-family:inherit}
     'كود المتابعة (6 أرقام)': 'Access code (6 digits)',
     'تذكرني على الجهاز': 'Remember me on this device',
     'نزّل التطبيق': 'Download the app',
+    'نسيت الكود؟': 'Forgot your code?',
+    'اكتب رقم الموبايل اللي بتتعامل بيه مع برستيج، وهنجيبلك الكود بتاعك.': 'Enter the mobile number you use with Prestige and we will show you your code.',
+    'هات الكود': 'Get my code',
+    'الرقم ده مش متسجل عندنا.': 'This number is not registered with us.',
+    'رجوع للدخول': 'Back to sign in',
     'مش بيتحمّل؟': 'Not downloading?',
     'حمّله من لينك تاني': 'Get it from another link',
     'دخول': 'Sign in',
@@ -560,6 +580,7 @@ font-size:20px;line-height:1;padding:6px 8px;font-family:inherit}
     $('scr-home').classList.add('hide');
     $('scr-reg').classList.add('hide');
     $('scr-code').classList.add('hide');
+    var fg = $('scr-forgot'); if (fg) fg.classList.add('hide');
     $('scr-login').classList.remove('hide');
     $('in-code').value = '';
     $('login-err').textContent = '';
@@ -570,6 +591,7 @@ font-size:20px;line-height:1;padding:6px 8px;font-family:inherit}
     $('scr-login').classList.add('hide');
     $('scr-reg').classList.add('hide');
     $('scr-code').classList.add('hide');
+    var fg2 = $('scr-forgot'); if (fg2) fg2.classList.add('hide');
     $('scr-home').classList.remove('hide');
     applyDir(); translateStatic();
   }
@@ -755,18 +777,46 @@ font-size:20px;line-height:1;padding:6px 8px;font-family:inherit}
     $('scr-home').classList.add('hide');
     $('scr-login').classList.add('hide');
     $('scr-code').classList.add('hide');
+    var fg3 = $('scr-forgot'); if (fg3) fg3.classList.add('hide');
     $('scr-reg').classList.remove('hide');
     $('reg-err').textContent = '';
     applyDir(); translateStatic();
   }
-  function showCodeCard(name, code){
+  function showCodeCard(name, code, back){
     $('scr-home').classList.add('hide');
     $('scr-login').classList.add('hide');
     $('scr-reg').classList.add('hide');
+    var fg4 = $('scr-forgot'); if (fg4) fg4.classList.add('hide');
+    S.codeBack = back || 'home';
     $('code-name').textContent = name || '';
     $('code-big').textContent = code || '------';
     $('scr-code').classList.remove('hide');
     applyDir(); translateStatic();
+  }
+  function showForgot(){
+    $('scr-home').classList.add('hide');
+    $('scr-login').classList.add('hide');
+    $('scr-reg').classList.add('hide');
+    $('scr-code').classList.add('hide');
+    $('scr-forgot').classList.remove('hide');
+    $('fg-err').textContent = '';
+    $('fg-register').classList.add('hide');
+    applyDir(); translateStatic();
+  }
+  function doForgot(){
+    var ph = digits($('fg-phone').value);
+    var err = $('fg-err'); err.textContent = '';
+    $('fg-register').classList.add('hide');
+    if (!/^01[0-9]{9}$/.test(ph)) { err.textContent = 'اكتب رقم موبايل مصري صحيح (01xxxxxxxxx).'; return; }
+    $('btn-forgot').disabled = true;
+    call('forgot', { phone: ph }).then(function(r){
+      $('btn-forgot').disabled = false;
+      if (r && r.ok) { showCodeCard(r.name, r.code, 'login'); return; }
+      var e = (r && r.error) || '';
+      if (e === 'phone') err.textContent = 'الرقم مش صح.';
+      else if (e === 'nocust') { err.textContent = 'الرقم ده مش متسجل عندنا.'; $('fg-register').classList.remove('hide'); }
+      else err.textContent = 'مش قادر أجيب الكود، جرب تاني.';
+    }).catch(function(){ $('btn-forgot').disabled = false; err.textContent = 'النت قطع، جرب تاني.'; });
   }
   function doRegister(){
     var nm = String($('reg-name').value || '').trim().replace(/ {2,}/g, ' ');
@@ -792,8 +842,12 @@ font-size:20px;line-height:1;padding:6px 8px;font-family:inherit}
   }
   $('go-register').addEventListener('click', function(ev){ ev.preventDefault(); showRegister(); });
   $('reg-back').addEventListener('click', function(){ showLogin(); });
+  $('go-forgot').addEventListener('click', function(ev){ ev.preventDefault(); showForgot(); });
+  $('btn-forgot').addEventListener('click', doForgot);
+  $('fg-back').addEventListener('click', function(){ showLogin(); });
+  $('fg-register').addEventListener('click', function(){ showRegister(); });
   $('btn-register').addEventListener('click', doRegister);
-  $('code-ok').addEventListener('click', function(){ loadHome(); });
+  $('code-ok').addEventListener('click', function(){ if (S.codeBack === 'login') { S.codeBack = 'home'; showLogin(); return; } loadHome(); });
   $('code-close').addEventListener('click', function(){ $('code-modal').classList.add('hide'); });
   $('side-code').addEventListener('click', function(){
     closeSide();
@@ -864,7 +918,7 @@ font-size:20px;line-height:1;padding:6px 8px;font-family:inherit}
   $('btn-lang-login').addEventListener('click', function(){ setLang(isEn() ? 'ar' : 'en'); });
 
   /* ===== النسخة الجديدة: بنقارن رقم نسختنا بالرقم المنشور في build.txt ===== */
-  var BUILD = 'b20261219-1600';
+  var BUILD = 'b20261219-1730';
   var BUILD_URL = 'https://prestige-daily.github.io/build.txt';
   function refreshNewBuildFlag(){
     var el = $('newver'); if (!el) return;
