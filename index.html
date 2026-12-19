@@ -96,7 +96,7 @@ border:1px solid rgba(212,175,55,.35);border-radius:8px;padding:2px 8px;white-sp
 font-size:15px;font-weight:800}
 .job .ft{margin-top:9px;font-size:12px;color:#8f8a7d;line-height:1.9}
 .empty{color:#6f6a60;font-size:14px;text-align:center;padding:44px 20px;line-height:1.9}
-.foot{margin-top:26px;text-align:center;color:#4f4b44;font-size:11.5px;line-height:1.9}.modal{position:fixed;inset:0;background:rgba(0,0,0,.74);display:flex;align-items:center;justify-content:center;padding:24px;z-index:60}.mbox{background:#141414;border:1px solid #2f2f2f;border-radius:22px;padding:22px;width:100%;max-width:380px;text-align:center}.mbox h3{margin:0 0 8px;font-size:18px;font-weight:800;color:#f5f1e8}.mbox p{margin:0;color:#a8a29a;font-size:13.5px;line-height:1.8}.btn2{width:100%;margin-top:10px;background:transparent;border:1px solid #2f2f2f;color:#a8a29a;border-radius:16px;padding:14px;font-size:16px;font-weight:700;font-family:inherit}.btn2:active{background:#1b1b1b}.btn2.dl{display:block;text-align:center;text-decoration:none;color:#d4af37;border-color:rgba(212,175,55,.5);font-weight:800;margin-top:16px}
+.foot{margin-top:26px;text-align:center;color:#4f4b44;font-size:11.5px;line-height:1.9}.modal{position:fixed;inset:0;background:rgba(0,0,0,.74);display:flex;align-items:center;justify-content:center;padding:24px;z-index:60}.mbox{background:#141414;border:1px solid #2f2f2f;border-radius:22px;padding:22px;width:100%;max-width:380px;text-align:center}.mbox h3{margin:0 0 8px;font-size:18px;font-weight:800;color:#f5f1e8}.mbox p{margin:0;color:#a8a29a;font-size:13.5px;line-height:1.8}.btn2{width:100%;margin-top:10px;background:transparent;border:1px solid #2f2f2f;color:#a8a29a;border-radius:16px;padding:14px;font-size:16px;font-weight:700;font-family:inherit}.btn2:active{background:#1b1b1b}.btn2.dl{display:block;text-align:center;text-decoration:none;color:#d4af37;border-color:rgba(212,175,55,.5);font-weight:800;margin-top:16px}.btn2.rev{margin-top:12px;background:rgba(212,175,55,.08)}
 .wa{display:flex;align-items:center;justify-content:center;gap:9px;margin-top:14px;background:#0f1a13;border:1px solid #1f8a4c;color:#3ddc84;border-radius:16px;padding:14px;font-size:15px;font-weight:800;text-decoration:none}
 .wa:active{background:#132418}
 .wa svg{width:20px;height:20px;fill:#3ddc84;flex:0 0 auto}
@@ -288,7 +288,7 @@ font-size:20px;line-height:1;padding:6px 8px;font-family:inherit}
         <div class="rs">إيه رأيك في الخدمة اللي عملناها لك؟ دقيقة واحدة تساعدنا نبقى أحسن.</div>
         <button class="btn" id="btn-rate">قيّم الخدمة</button>
       </div>
-      <div class="thanks hide" id="rate-thanks">شكراً لك — رأيك وصلنا ووصل للفرع 🎉</div>
+      <div class="thanks hide" id="rate-thanks">شكراً لك — رأيك وصلنا ووصل للفرع 🎉<a class="btn2 dl rev" id="go-review" href="https://search.google.com/local/writereview?placeid=ChIJ4Y-CmiXF9RQRDJp1-AvQo1g" target="_blank" rel="noopener">قيّمنا على جوجل</a></div>
       <div class="loy" id="loy">
         <div class="t">عرض الغسيل</div>
         <div class="dots" id="loy-dots"></div>
@@ -426,6 +426,7 @@ font-size:20px;line-height:1;padding:6px 8px;font-family:inherit}
     'فعّل التنبيهات عشان نبلغك لما تخلص خدمتك وتقدر تقيّمها.': 'Turn on notifications so we can tell you when your service is done and you can rate it.',
     'شغّل الإشعارات': 'Enable notifications',
     'شكراً لك — رأيك وصلنا ووصل للفرع 🎉': 'Thank you — your feedback reached us and the branch 🎉',
+    'قيّمنا على جوجل': 'Review us on Google',
     'الغسلة الجاية علينا مجاناً 🎉': 'Your next wash is on us, free 🎉',
     'المبلغ المسجل': 'Recorded amount',
     '— ده اللي دفعته؟': '— is this what you paid?',
@@ -707,7 +708,7 @@ font-size:20px;line-height:1;padding:6px 8px;font-family:inherit}
     var PR = d.pending;
     if (PR) { $('rate-card').classList.remove('hide'); $('tab-badge').classList.remove('hide'); }
     else { $('rate-card').classList.add('hide'); $('tab-badge').classList.add('hide'); }
-    if (S.justRated && !PR) $('rate-thanks').classList.remove('hide'); else $('rate-thanks').classList.add('hide');
+    if (S.justRated && !PR) { var gr = $('go-review'); if (gr) gr.href = reviewUrlFor(S.lastBranch); $('rate-thanks').classList.remove('hide'); } else $('rate-thanks').classList.add('hide');
     $('st-visits').textContent = num(d.totals ? d.totals.visits : 0);
     $('st-paid').textContent = num(d.totals ? d.totals.paid : 0);
     $('st-free').textContent = num(L.freeTotal || 0);
@@ -777,6 +778,14 @@ font-size:20px;line-height:1;padding:6px 8px;font-family:inherit}
     lockScroll(); try { $('rate-screen').scrollTop = 0; } catch(e){}
     translateStatic();
   }
+  var REVIEW_PID = { shatby: 'ChIJvc6A5cLF9RQRbWZefXq0_Nw', roshdy: 'ChIJ4Y-CmiXF9RQRDJp1-AvQo1g' };
+  function reviewUrlFor(branch){
+    var b = String(branch == null ? '' : branch);
+    var isShatby = b.indexOf('شاطب') >= 0 || /shatby/i.test(b);
+    return 'https://search.google.com/local/writereview?placeid=' + (isShatby ? REVIEW_PID.shatby : REVIEW_PID.roshdy);
+  }
+  window.__reviewUrlFor = reviewUrlFor;
+
   function sendRate(){
     var P = S.data && S.data.pending;
     var err = $('rate-err'); err.textContent = '';
@@ -795,6 +804,7 @@ font-size:20px;line-height:1;padding:6px 8px;font-family:inherit}
       if (!r || !r.ok){ err.textContent = T('مش قادر أسجل التقييم، جرب تاني.', "Couldn't save your rating, please try again."); return; }
       $('rate-screen').classList.add('hide');
       unlockScroll();
+      S.lastBranch = P.branch;
       S.justRated = true;
       loadHome();
     }).catch(function(){ $('btn-rate-send').disabled = false; err.textContent = T('النت قطع، جرب تاني.', 'Connection dropped, please try again.'); });
@@ -1011,7 +1021,7 @@ font-size:20px;line-height:1;padding:6px 8px;font-family:inherit}
   $('btn-lang-login').addEventListener('click', function(){ setLang(isEn() ? 'ar' : 'en'); });
 
   /* ===== النسخة الجديدة: بنقارن رقم نسختنا بالرقم المنشور في build.txt ===== */
-  var BUILD = 'b20261219-2150';
+  var BUILD = 'b20261219-2200';
   var BUILD_URL = 'https://prestige-daily.github.io/build.txt';
   function refreshNewBuildFlag(){
     var el = $('newver'); if (!el) return;
