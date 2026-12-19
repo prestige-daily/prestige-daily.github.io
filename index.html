@@ -34,7 +34,7 @@ padding:8px 12px;font-size:13px;font-family:inherit}
 .pad{padding:0 18px}
 .card{background:#131313;border:1px solid #262626;border-radius:22px;padding:20px;margin-top:14px}
 .card h2{margin:0 0 6px;font-size:17px;font-weight:800}
-.muted{color:#8f8a7d;font-size:13px;line-height:1.8}.svcnote{font-size:12.5px;line-height:1.7;margin:0 0 12px;text-align:center}
+.muted{color:#8f8a7d;font-size:13px;line-height:1.8}.svcnote{font-size:12.5px;line-height:1.7;margin:0 0 12px;text-align:center}.updtoast{position:fixed;left:50%;transform:translateX(-50%);bottom:24px;background:#141414;border:1px solid rgba(212,175,55,.55);color:#f5f1e8;padding:12px 16px;border-radius:14px;font-size:13.5px;line-height:1.6;z-index:80;max-width:88%;text-align:center;box-shadow:0 6px 24px rgba(0,0,0,.45)}
 .gold{color:#d4af37}
 .lbl{color:#8f8a7d;font-size:12px;letter-spacing:.4px}
 .big{font-size:30px;font-weight:800;color:#f5f1e8;line-height:1.15}
@@ -651,11 +651,13 @@ font-size:20px;line-height:1;padding:6px 8px;font-family:inherit}
   function openSide(){ lockScroll(); $('side').classList.remove('hide'); }
   function closeSide(){ $('side').classList.add('hide'); unlockScroll(); }
 
-  function showLogin(){
+  function showLogin(keep){
     var mo = $('out-modal'); if (mo) mo.classList.add('hide');
     var rs = $('rate-screen'); if (rs) rs.classList.add('hide');
-    S.token = ''; S.data = null;
-    try { localStorage.removeItem(TOK_KEY); } catch(e){}
+    if (!keep) {
+      S.token = ''; S.data = null;
+      try { localStorage.removeItem(TOK_KEY); } catch(e){}
+    }
     $('scr-home').classList.add('hide');
     $('scr-reg').classList.add('hide');
     $('scr-code').classList.add('hide');
@@ -803,12 +805,20 @@ font-size:20px;line-height:1;padding:6px 8px;font-family:inherit}
     } catch (e) {}
   }
   function deepJob(){ try { return (window.BOOT && window.BOOT.open === 'rate') ? String(window.BOOT.job || '') : ''; } catch(e){ return ''; } }
+  function showUpdateFailed(){
+    var t = $('upd-toast'); if (!t) return;
+    t.textContent = T('مش قادر أحدّث دلوقتي. جرّب تاني.', "Couldn't update right now. Try again.");
+    t.classList.remove('hide');
+    try { clearTimeout(window.__updT); } catch (e0) {}
+    window.__updT = setTimeout(function(){ t.classList.add('hide'); }, 3400);
+  }
   function loadHome(){
     var wantJob = deepJob();
     call('home', {token: S.token, jobId: wantJob}).then(function(r){
       if (!r || !r.ok){
-        showLogin();
-        if (r && r.error !== 'auth') $('login-err').textContent = T('حصلت مشكلة، جرب تدخل تاني.', 'Something went wrong, please sign in again.');
+        if (r && r.error === 'auth') { showLogin(); return; }
+        if (S.data) { showUpdateFailed(); return; }
+        showLogin(true); showUpdateFailed();
         return;
       }
       var __wasHome = !$('scr-home').classList.contains('hide');
@@ -819,8 +829,8 @@ font-size:20px;line-height:1;padding:6px 8px;font-family:inherit}
       if (__wasHome && __y > 0) keepScrollAt(__y);
       if (wantJob && r.pending) openRate();
     }).catch(function(){
-      showLogin();
-      $('login-err').textContent = T('النت قطع لحظة. استنى ثانية واضغط دخول تاني.', 'Connection dropped. Wait a moment and press sign in again.');
+      if (S.data) { showUpdateFailed(); return; }
+      showLogin(true); showUpdateFailed();
     });
   }
   function doLogin(){
@@ -1001,7 +1011,7 @@ font-size:20px;line-height:1;padding:6px 8px;font-family:inherit}
   $('btn-lang-login').addEventListener('click', function(){ setLang(isEn() ? 'ar' : 'en'); });
 
   /* ===== النسخة الجديدة: بنقارن رقم نسختنا بالرقم المنشور في build.txt ===== */
-  var BUILD = 'b20261219-2100';
+  var BUILD = 'b20261219-2130';
   var BUILD_URL = 'https://prestige-daily.github.io/build.txt';
   function refreshNewBuildFlag(){
     var el = $('newver'); if (!el) return;
@@ -1050,6 +1060,7 @@ font-size:20px;line-height:1;padding:6px 8px;font-family:inherit}
 })();
 </script>
 
+<div id="upd-toast" class="updtoast hide" role="status"></div>
 <div id="ios-hint" class="hide" role="status">
   <button class="x" id="ios-hint-x" aria-label="close">&times;</button>
   <div><b>عشان تحط برستيج على شاشتك:</b><br>زرار المشاركة <span style="color:#d4af37">&#9633;&#8593;</span> ثم <b>إضافة إلى الشاشة الرئيسية</b></div>
