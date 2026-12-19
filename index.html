@@ -704,7 +704,7 @@ font-size:20px;line-height:1;padding:6px 8px;font-family:inherit}
   $('btn-lang-login').addEventListener('click', function(){ setLang(isEn() ? 'ar' : 'en'); });
 
   /* ===== النسخة الجديدة: بنقارن رقم نسختنا بالرقم المنشور في build.txt ===== */
-  var BUILD = 'b20261219-1245';
+  var BUILD = 'b20261219-1300';
   var BUILD_URL = 'https://prestige-daily.github.io/build.txt';
   function refreshNewBuildFlag(){
     var el = $('newver'); if (!el) return;
@@ -715,10 +715,10 @@ font-size:20px;line-height:1;padding:6px 8px;font-family:inherit}
   }
   function checkBuild(){
     try {
-      return fetch(BUILD_URL + '?t=' + Date.now(), { cache: 'no-store' })
-        .then(function(r){ return r.ok ? r.text() : ''; })
-        .then(function(t){ window.__newBuild = String(t || '').trim().split('\n')[0].trim(); refreshNewBuildFlag(); })
-        .catch(function(){});
+      return call('build', {}).then(function(r){
+        window.__newBuild = (r && r.ok && r.build) ? String(r.build) : '';
+        refreshNewBuildFlag();
+      }).catch(function(){});
     } catch (e2) { return null; }
   }
   function refreshApp(){
