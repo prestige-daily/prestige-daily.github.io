@@ -185,7 +185,8 @@ font-size:20px;line-height:1;padding:6px 8px;font-family:inherit}
         <button class="btn" id="btn-login">دخول</button>
         <div class="hint" style="margin-top:12px">معندكش حساب؟ <a href="#" id="go-register" class="gold" style="font-weight:800">اعمل حساب جديد</a></div>
         <div class="err" id="login-err"></div>
-        <a class="btn2 dl" id="btn-download" href="https://github.com/prestige-daily/prestige-customer/releases/latest/download/prestige.apk" target="_blank" rel="noopener">نزّل التطبيق</a>
+        <a class="btn2 dl" id="btn-download" href="prestige.apk" download="prestige.apk">نزّل التطبيق</a>
+        <div class="hint" style="margin-top:10px">مش بيتحمّل؟ <a href="https://github.com/prestige-daily/prestige-customer/releases/latest/download/prestige.apk" class="gold" rel="noopener">حمّله من لينك تاني</a></div>
       </div>
       <div class="hint">
         الكود مكتوب على فاتورتك تحت الإجمالي: <b>«كود حسابك على التطبيق»</b>.<br>
@@ -372,6 +373,8 @@ font-size:20px;line-height:1;padding:6px 8px;font-family:inherit}
     'كود المتابعة (6 أرقام)': 'Access code (6 digits)',
     'تذكرني على الجهاز': 'Remember me on this device',
     'نزّل التطبيق': 'Download the app',
+    'مش بيتحمّل؟': 'Not downloading?',
+    'حمّله من لينك تاني': 'Get it from another link',
     'دخول': 'Sign in',
     'خروج': 'Sign out',
     'أهلاً': 'Welcome',
@@ -837,7 +840,7 @@ font-size:20px;line-height:1;padding:6px 8px;font-family:inherit}
   $('btn-lang-login').addEventListener('click', function(){ setLang(isEn() ? 'ar' : 'en'); });
 
   /* ===== النسخة الجديدة: بنقارن رقم نسختنا بالرقم المنشور في build.txt ===== */
-  var BUILD = 'b20261219-1515';
+  var BUILD = 'b20261219-1530';
   var BUILD_URL = 'https://prestige-daily.github.io/build.txt';
   function refreshNewBuildFlag(){
     var el = $('newver'); if (!el) return;
