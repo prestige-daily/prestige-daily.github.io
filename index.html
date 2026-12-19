@@ -141,6 +141,7 @@ body.locked{position:fixed;top:0;left:0;right:0;width:100%;overflow:hidden}
 .brandbar .brand{order:1;flex:1 1 auto;text-align:center}
 .newver{display:flex;align-items:center;gap:10px;margin:10px 18px 0;padding:10px 12px;border:1px solid rgba(212,175,55,.45);border-radius:16px;background:rgba(212,175,55,.10)}
 .newver.hide{display:none}
+.codebig{font-size:42px;font-weight:800;letter-spacing:10px;color:#d4af37;direction:ltr;margin:14px 0;text-align:center}
 .about-l{font-size:17px;font-weight:800;color:#d4af37;margin:2px 0 8px}
 .about-v{font-size:13px;color:#a8a29a;margin-bottom:10px}
 .about-v b{color:#f5f1e8;direction:ltr;display:inline-block}
@@ -182,11 +183,40 @@ font-size:20px;line-height:1;padding:6px 8px;font-family:inherit}
         </div>
         <label class="chk"><input type="checkbox" id="in-remember" checked><span>تذكرني على الجهاز</span></label>
         <button class="btn" id="btn-login">دخول</button>
+        <div class="hint" style="margin-top:12px">معندكش حساب؟ <a href="#" id="go-register" class="gold" style="font-weight:800">اعمل حساب جديد</a></div>
         <div class="err" id="login-err"></div>
       </div>
       <div class="hint">
         الكود مكتوب على فاتورتك تحت الإجمالي: <b>«كود حسابك على التطبيق»</b>.<br>
         مش لاقيه؟ كلم الفرع وهنبعتلك فاتورتك.
+      </div>
+    </div>
+  </section>
+
+  <section id="scr-reg" class="hide">
+    <div class="loginwrap">
+      <div class="logo"><div class="mark">برستيج</div><div class="sub">حسابي</div></div>
+      <div class="card" style="margin-top:0">
+        <h2>اعمل حسابك</h2>
+        <div class="muted">اكتب اسمك ورقم موبايلك. هنطلعلك كود ثابت تقوله للموظف في الفرع.</div>
+        <div class="fld"><label>الاسم</label><input id="reg-name" type="text" autocomplete="name" placeholder="اسمك"></div>
+        <div class="fld"><label>رقم الموبايل</label><input id="reg-phone" type="tel" inputmode="numeric" autocomplete="tel" placeholder="01xxxxxxxxx"></div>
+        <button class="btn" id="btn-register">اعمل الحساب</button>
+        <div class="err" id="reg-err"></div>
+        <button class="btn2" id="reg-back">رجوع للدخول</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="scr-code" class="hide">
+    <div class="loginwrap">
+      <div class="logo"><div class="mark">برستيج</div><div class="sub">حسابي</div></div>
+      <div class="card" style="margin-top:0;text-align:center">
+        <h2>ده كودك</h2>
+        <div class="muted" id="code-name"></div>
+        <div class="codebig" id="code-big">------</div>
+        <div class="muted">قول الكود ده للموظف في الفرع عشان يفتح لك العملية. الكود ثابت على رقمك ومش بيتغير.</div>
+        <button class="btn" id="code-ok">تمام</button>
       </div>
     </div>
   </section>
@@ -287,6 +317,7 @@ font-size:20px;line-height:1;padding:6px 8px;font-family:inherit}
     <div class="side-t">اللغة · Language</div>
     <button class="side-opt" data-lang="ar">العربية</button>
     <button class="side-opt" data-lang="en">English</button>
+    <button class="side-opt" id="side-code">كودك</button>
     <button class="side-opt" id="side-about">عن البرنامج</button>
     <button class="side-opt" id="side-out">خروج</button>
     <button class="side-close" id="side-close">إغلاق · Close</button>
@@ -300,6 +331,16 @@ font-size:20px;line-height:1;padding:6px 8px;font-family:inherit}
       <button class="btn2" id="btn-out-no">إلغاء</button>
     </div>
   </div>
+<div id="code-modal" class="modal hide">
+    <div class="mbox">
+      <h3>كودك</h3>
+      <div class="muted">الكود اللي بتقوله للموظف في الفرع:</div>
+      <div class="codebig" id="code-modal-big">------</div>
+      <div class="muted">ثابت على رقمك ومش بيتغير.</div>
+      <button class="btn2" id="code-close">إغلاق</button>
+    </div>
+  </div>
+
 <div id="about-modal" class="modal hide">
     <div class="mbox">
       <h3>عن البرنامج</h3>
@@ -488,6 +529,8 @@ font-size:20px;line-height:1;padding:6px 8px;font-family:inherit}
     S.token = ''; S.data = null;
     try { localStorage.removeItem(TOK_KEY); } catch(e){}
     $('scr-home').classList.add('hide');
+    $('scr-reg').classList.add('hide');
+    $('scr-code').classList.add('hide');
     $('scr-login').classList.remove('hide');
     $('in-code').value = '';
     $('login-err').textContent = '';
@@ -677,6 +720,57 @@ font-size:20px;line-height:1;padding:6px 8px;font-family:inherit}
 
   $('btn-login').addEventListener('click', doLogin);
   $('in-code').addEventListener('keydown', function(ev){ if (ev.key === 'Enter') doLogin(); });
+  function showRegister(){
+    $('scr-home').classList.add('hide');
+    $('scr-login').classList.add('hide');
+    $('scr-code').classList.add('hide');
+    $('scr-reg').classList.remove('hide');
+    $('reg-err').textContent = '';
+    applyDir(); translateStatic();
+  }
+  function showCodeCard(name, code){
+    $('scr-home').classList.add('hide');
+    $('scr-login').classList.add('hide');
+    $('scr-reg').classList.add('hide');
+    $('code-name').textContent = name || '';
+    $('code-big').textContent = code || '------';
+    $('scr-code').classList.remove('hide');
+    applyDir(); translateStatic();
+  }
+  function doRegister(){
+    var nm = String($('reg-name').value || '').trim().replace(/ {2,}/g, ' ');
+    var ph = digits($('reg-phone').value);
+    var err = $('reg-err'); err.textContent = '';
+    if (nm.length < 3) { err.textContent = 'اكتب اسمك.'; return; }
+    if (!/^01[0-9]{9}$/.test(ph)) { err.textContent = 'اكتب رقم موبايل مصري صحيح (01xxxxxxxxx).'; return; }
+    $('btn-register').disabled = true;
+    call('register', { name: nm, phone: ph }).then(function(r){
+      $('btn-register').disabled = false;
+      if (!r || !r.ok) {
+        var e = (r && r.error) || '';
+        if (e === 'phone') err.textContent = 'الرقم مش صح.';
+        else if (e === 'name') err.textContent = 'اكتب اسمك كامل.';
+        else if (e === 'busy') err.textContent = 'جرب تاني بعد لحظة.';
+        else err.textContent = 'مش قادر أعمل الحساب، جرب تاني.';
+        return;
+      }
+      S.token = r.token;
+      try { localStorage.setItem(TOK_KEY, r.token); } catch (eL) {}
+      showCodeCard(r.name, r.code);
+    }).catch(function(){ $('btn-register').disabled = false; err.textContent = 'النت قطع، جرب تاني.'; });
+  }
+  $('go-register').addEventListener('click', function(ev){ ev.preventDefault(); showRegister(); });
+  $('reg-back').addEventListener('click', function(){ showLogin(); });
+  $('btn-register').addEventListener('click', doRegister);
+  $('code-ok').addEventListener('click', function(){ loadHome(); });
+  $('code-close').addEventListener('click', function(){ $('code-modal').classList.add('hide'); });
+  $('side-code').addEventListener('click', function(){
+    closeSide();
+    var c = (S.data && S.data.code) || '';
+    $('code-modal-big').textContent = c || '------';
+    $('code-modal').classList.remove('hide');
+    translateStatic();
+  });
   $('side-about').addEventListener('click', function(){
     closeSide();
     var av = $('about-ver'); if (av) av.textContent = BUILD || '—';
@@ -739,7 +833,7 @@ font-size:20px;line-height:1;padding:6px 8px;font-family:inherit}
   $('btn-lang-login').addEventListener('click', function(){ setLang(isEn() ? 'ar' : 'en'); });
 
   /* ===== النسخة الجديدة: بنقارن رقم نسختنا بالرقم المنشور في build.txt ===== */
-  var BUILD = 'b20261219-1500';
+  var BUILD = 'b20261219-1430';
   var BUILD_URL = 'https://prestige-daily.github.io/build.txt';
   function refreshNewBuildFlag(){
     var el = $('newver'); if (!el) return;
