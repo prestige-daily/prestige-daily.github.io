@@ -186,8 +186,29 @@ font-size:20px;line-height:1;padding:6px 8px;font-family:inherit}
         </div>
         <label class="chk"><input type="checkbox" id="in-remember" checked><span>تذكرني على الجهاز</span></label>
         <button class="btn" id="btn-login">دخول</button>
-        <a class="btn2 dl" id="btn-download" href="prestige.apk" download="prestige.apk">نزّل التطبيق</a>
-        <div class="hint" style="margin-top:8px;font-size:12px">مش بيتحمّل؟ <a href="https://github.com/prestige-daily/prestige-customer/releases/latest/download/prestige.apk" class="gold" rel="noopener">حمّله من لينك تاني</a></div>
+        <div id="dl-row">
+          <a class="btn2 dl" id="btn-download" href="prestige.apk" download="prestige.apk">نزّل التطبيق</a>
+          <div class="hint" style="margin-top:8px;font-size:12px">مش بيتحمّل؟ <a href="https://github.com/prestige-daily/prestige-customer/releases/latest/download/prestige.apk" class="gold" rel="noopener">حمّله من لينك تاني</a></div>
+        </div>
+        <script>
+        (function(){
+          window.__dlVis = function(){
+            var row = document.getElementById('dl-row');
+            if (!row) return 'norow';
+            var inApp = false;
+            try {
+              if (window.PrestigeNative) inApp = true;
+              var ua = navigator.userAgent || '';
+              if (ua.indexOf('PrestigeApp') >= 0) inApp = true;
+            } catch (e) {}
+            row.style.display = inApp ? 'none' : '';
+            return inApp ? 'hidden' : 'shown';
+          };
+          window.__dlVis();
+          document.addEventListener('DOMContentLoaded', window.__dlVis);
+          window.addEventListener('load', window.__dlVis);
+        })();
+        </script>
         <div class="hint" style="margin-top:12px">معندكش حساب؟ <a href="#" id="go-register" class="gold" style="font-weight:800">اعمل حساب جديد</a></div>
         <div class="err" id="login-err"></div>
       </div>
@@ -843,7 +864,7 @@ font-size:20px;line-height:1;padding:6px 8px;font-family:inherit}
   $('btn-lang-login').addEventListener('click', function(){ setLang(isEn() ? 'ar' : 'en'); });
 
   /* ===== النسخة الجديدة: بنقارن رقم نسختنا بالرقم المنشور في build.txt ===== */
-  var BUILD = 'b20261219-1545';
+  var BUILD = 'b20261219-1600';
   var BUILD_URL = 'https://prestige-daily.github.io/build.txt';
   function refreshNewBuildFlag(){
     var el = $('newver'); if (!el) return;
