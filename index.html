@@ -34,7 +34,7 @@ padding:8px 12px;font-size:13px;font-family:inherit}
 .pad{padding:0 18px}
 .card{background:#131313;border:1px solid #262626;border-radius:22px;padding:20px;margin-top:14px}
 .card h2{margin:0 0 6px;font-size:17px;font-weight:800}
-.muted{color:#8f8a7d;font-size:13px;line-height:1.8}.svcnote{font-size:12.5px;line-height:1.7;margin:0 0 12px;text-align:center}.updtoast{position:fixed;left:50%;transform:translateX(-50%);bottom:24px;background:#141414;border:1px solid rgba(212,175,55,.55);color:#f5f1e8;padding:12px 16px;border-radius:14px;font-size:13.5px;line-height:1.6;z-index:80;max-width:88%;text-align:center;box-shadow:0 6px 24px rgba(0,0,0,.45)}
+.muted{color:#8f8a7d;font-size:13px;line-height:1.8}.svcnote{font-size:12.5px;line-height:1.7;margin:0 0 12px;text-align:center}#btn-refresh{width:104px;min-width:104px;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}#btn-refresh .spin{display:inline-block;width:11px;height:11px;border:2px solid rgba(212,175,55,.35);border-top-color:#d4af37;border-radius:50%;animation:pcsp .7s linear infinite}@keyframes pcsp{to{transform:rotate(360deg)}}.updtoast{position:fixed;left:50%;transform:translateX(-50%);bottom:24px;background:#141414;border:1px solid rgba(212,175,55,.55);color:#f5f1e8;padding:12px 16px;border-radius:14px;font-size:13.5px;line-height:1.6;z-index:80;max-width:88%;text-align:center;box-shadow:0 6px 24px rgba(0,0,0,.45)}
 .gold{color:#d4af37}
 .lbl{color:#8f8a7d;font-size:12px;letter-spacing:.4px}
 .big{font-size:30px;font-weight:800;color:#f5f1e8;line-height:1.15}
@@ -814,7 +814,7 @@ font-size:20px;line-height:1;padding:6px 8px;font-family:inherit}
   }
   function loadHome(){
     var wantJob = deepJob();
-    call('home', {token: S.token, jobId: wantJob}).then(function(r){
+    return call('home', {token: S.token, jobId: wantJob}).then(function(r){
       if (!r || !r.ok){
         if (r && r.error === 'auth') { showLogin(); return; }
         if (S.data) { showUpdateFailed(); return; }
@@ -1011,7 +1011,7 @@ font-size:20px;line-height:1;padding:6px 8px;font-family:inherit}
   $('btn-lang-login').addEventListener('click', function(){ setLang(isEn() ? 'ar' : 'en'); });
 
   /* ===== النسخة الجديدة: بنقارن رقم نسختنا بالرقم المنشور في build.txt ===== */
-  var BUILD = 'b20261219-2130';
+  var BUILD = 'b20261219-2150';
   var BUILD_URL = 'https://prestige-daily.github.io/build.txt';
   function refreshNewBuildFlag(){
     var el = $('newver'); if (!el) return;
@@ -1028,9 +1028,33 @@ font-size:20px;line-height:1;padding:6px 8px;font-family:inherit}
       }).catch(function(){});
     } catch (e2) { return null; }
   }
+  var REF_BUSY = false;
+  function setRefreshBusy(b){
+    var el = $('btn-refresh'); if (!el) return;
+    if (b){
+      el.classList.add('busy');
+      el.setAttribute('aria-busy', 'true');
+      el.style.pointerEvents = 'none';
+      el.innerHTML = '<span class="spin"></span>' + T('بيحدّث…', 'Updating…');
+    } else {
+      el.classList.remove('busy');
+      el.removeAttribute('aria-busy');
+      el.style.pointerEvents = '';
+      el.textContent = T('تحديث', 'Refresh');
+    }
+  }
   function refreshApp(){
-    checkBuild();
-    if (S.token) loadHome();
+    if (REF_BUSY) return;
+    REF_BUSY = true;
+    setRefreshBusy(true);
+    var done = function(){ REF_BUSY = false; setRefreshBusy(false); };
+    try { checkBuild(); } catch (eB1) {}
+    try {
+      if (S.token) {
+        var pr = loadHome();
+        if (pr && pr.then) pr.then(done, done); else done();
+      } else { done(); }
+    } catch (eB2) { done(); }
     setTimeout(refreshNewBuildFlag, 1500);
   }
   $('btn-refresh').addEventListener('click', refreshApp);
