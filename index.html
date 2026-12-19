@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0a0a0a">
+<link rel="preconnect" href="https://script.google.com" crossorigin>
+<link rel="dns-prefetch" href="https://script.googleusercontent.com">
 <meta name="robots" content="noindex, nofollow">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
@@ -1025,7 +1027,7 @@ font-size:20px;line-height:1;padding:6px 8px;font-family:inherit}
   $('btn-lang-login').addEventListener('click', function(){ setLang(isEn() ? 'ar' : 'en'); });
 
   /* ===== النسخة الجديدة: بنقارن رقم نسختنا بالرقم المنشور في build.txt ===== */
-  var BUILD = 'b20261219-2300';
+  var BUILD = 'b20261220-0115';
   var BUILD_URL = 'https://prestige-daily.github.io/build.txt';
   function refreshNewBuildFlag(){
     var el = $('newver'); if (!el) return;
@@ -1034,12 +1036,25 @@ font-size:20px;line-height:1;padding:6px 8px;font-family:inherit}
     if (v && mine && v !== mine) el.classList.remove('hide');
     else el.classList.add('hide');
   }
+  /* طلب واحد لـ build.txt بيتشارك فيه الفحص والريفريش الصامت */
+  var _bcP = null;
+  function fetchBuildTxt(){
+    if (!_bcP) {
+      _bcP = fetch('build.txt?_=' + Date.now(), { cache: 'no-store' })
+        .then(function(r){ return r.ok ? r.text() : ''; })
+        .catch(function(){ return ''; });
+    }
+    return _bcP;
+  }
   function checkBuild(){
+    /* رقم النسخة من الملف الصغير build.txt بدل نداء للسيرفر:
+       نفس المعلومة بالظبط، بس النداء ده كان بياخد أكتر من ثانية عند كل فتحة. */
     try {
-      return call('build', {}).then(function(r){
-        window.__newBuild = (r && r.ok && r.build) ? String(r.build) : '';
-        refreshNewBuildFlag();
-      }).catch(function(){});
+      return fetchBuildTxt()
+        .then(function(t){
+          window.__newBuild = String(t || '').split(String.fromCharCode(10))[0].trim();
+          refreshNewBuildFlag();
+        }).catch(function(){});
     } catch (e2) { return null; }
   }
   var REF_BUSY = false;
@@ -1083,7 +1098,7 @@ font-size:20px;line-height:1;padding:6px 8px;font-family:inherit}
   (function(){
     try {
       if (sessionStorage.getItem('bc') === BUILD) return;
-      fetch('build.txt?_=' + Date.now(), { cache: 'no-store' }).then(function(r){ return r.text(); }).then(function(t){
+      fetchBuildTxt().then(function(t){
         var b = String(t || '').split(String.fromCharCode(10))[0].trim();
         if (!b || b === BUILD) return;
         sessionStorage.setItem('bc', b);
@@ -1126,8 +1141,18 @@ font-size:20px;line-height:1;padding:6px 8px;font-family:inherit}
 </script>
 
 <script type="module">
-import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js';
-import { getMessaging, getToken, onMessage } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-messaging.js';
+/* فايربيز بيتحمّل وقت الحاجة بس: لو الإشعارات شغالة قبل كده أو المستخدم دوس
+   «شغّل الإشعارات». الأول كان بيتحمّل مع كل فتحة حتى لو محدش هيشغّل إشعارات. */
+let FB = null;
+async function loadFB(){
+  if (FB) return FB;
+  const [a, m] = await Promise.all([
+    import('https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js'),
+    import('https://www.gstatic.com/firebasejs/10.12.0/firebase-messaging.js')
+  ]);
+  FB = { initializeApp: a.initializeApp, getMessaging: m.getMessaging, getToken: m.getToken, onMessage: m.onMessage };
+  return FB;
+}
 const CFG = {
   "apiKey": "AIzaSyDghcq2K4-1w2NEcZZfvQ3avBNqv2LCIBI",
   "authDomain": "prestige-customer-6eca4.firebaseapp.com",
@@ -1138,18 +1163,29 @@ const CFG = {
 };
 const VAPID = 'BGv3w7e_QvgQS0SaMTm9sM61R6yj-21BE8R55bdQZgvQlvN5Rh79uPg-fxvk8cdnSCI3kSr2ViC6GpL9aXx_lZQ';
 let app = null, messaging = null;
-function ready(){
-  if (!app) { app = initializeApp(CFG); messaging = getMessaging(app); }
-  return messaging;
+async function ready(){
+  const F = await loadFB();
+  if (!app) { app = F.initializeApp(CFG); messaging = F.getMessaging(app); }
+  return { F: F, m: messaging };
 }
 async function enable(){
   const reg = await navigator.serviceWorker.register('/firebase-messaging-sw.js', { scope: '/' });
   await navigator.serviceWorker.ready;
-  const token = await getToken(ready(), { vapidKey: VAPID, serviceWorkerRegistration: reg });
+  const R = await ready();
+  const token = await R.F.getToken(R.m, { vapidKey: VAPID, serviceWorkerRegistration: reg });
   return token || '';
 }
-onMessage(ready(), function(){});
 window.PC_PUSH = { enable: enable };
+/* اللي إشعاراته شغالة قبل كده بيفضل يستقبل رسايله وهو فاتح البرنامج،
+   بس بعد ما الصفحة تخلص تحميل — مش قبلها. */
+function bgInit(){
+  try {
+    if (!('Notification' in window) || Notification.permission !== 'granted') return;
+    ready().then(function(R){ R.F.onMessage(R.m, function(){}); }).catch(function(){});
+  } catch (e) {}
+}
+if (document.readyState === 'complete') setTimeout(bgInit, 1500);
+else window.addEventListener('load', function(){ setTimeout(bgInit, 1500); });
 </script>
 
 <script>
