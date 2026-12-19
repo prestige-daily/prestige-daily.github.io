@@ -778,11 +778,13 @@ font-size:20px;line-height:1;padding:6px 8px;font-family:inherit}
     lockScroll(); try { $('rate-screen').scrollTop = 0; } catch(e){}
     translateStatic();
   }
-  var REVIEW_PID = { shatby: 'ChIJvc6A5cLF9RQRbWZefXq0_Nw', roshdy: 'ChIJ4Y-CmiXF9RQRDJp1-AvQo1g' };
+  var REVIEW_PID = { shatby: 'ChIJvc6A5cLF9RQRbWZefXq0_Nw', roshdy: 'ChIJ4Y-CmiXF9RQRDJp1-AvQo1g', heliopolis: 'ChIJQ-QojfQXWBQRWaKOZeTe9Jw' };
   function reviewUrlFor(branch){
     var b = String(branch == null ? '' : branch);
-    var isShatby = b.indexOf('شاطب') >= 0 || /shatby/i.test(b);
-    return 'https://search.google.com/local/writereview?placeid=' + (isShatby ? REVIEW_PID.shatby : REVIEW_PID.roshdy);
+    var pid = REVIEW_PID.roshdy;
+    if (b.indexOf('شاطب') >= 0 || /shatby/i.test(b)) pid = REVIEW_PID.shatby;
+    else if (b.indexOf('مصر الجديدة') >= 0 || b.indexOf('مصر الجديده') >= 0 || /heliopolis|nozha/i.test(b)) pid = REVIEW_PID.heliopolis;
+    return 'https://search.google.com/local/writereview?placeid=' + pid;
   }
   window.__reviewUrlFor = reviewUrlFor;
 
@@ -1021,7 +1023,7 @@ font-size:20px;line-height:1;padding:6px 8px;font-family:inherit}
   $('btn-lang-login').addEventListener('click', function(){ setLang(isEn() ? 'ar' : 'en'); });
 
   /* ===== النسخة الجديدة: بنقارن رقم نسختنا بالرقم المنشور في build.txt ===== */
-  var BUILD = 'b20261219-2200';
+  var BUILD = 'b20261219-2250';
   var BUILD_URL = 'https://prestige-daily.github.io/build.txt';
   function refreshNewBuildFlag(){
     var el = $('newver'); if (!el) return;
