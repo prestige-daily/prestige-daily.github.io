@@ -429,6 +429,14 @@ font-size:20px;line-height:1;padding:6px 8px;font-family:inherit}
     setTimeout(put, 80);
   }
   function keepScroll(fn){ var y = window.scrollY || 0; try { fn(); } catch(e){} if (y > 0) keepScrollAt(y); }
+  /* لو حاجة ظهرت أو اختفت فوق اللي العميل واقف عنده، منزحلقش تحته */
+  function shiftCompensate(fn){
+    var y = window.scrollY || 0;
+    var h0 = document.documentElement.scrollHeight;
+    try { fn(); } catch(e){}
+    var d = document.documentElement.scrollHeight - h0;
+    if (d && y > 0) window.scrollTo(0, Math.max(0, y + d));
+  }
   function lockScroll(){
     try {
       SCY = window.scrollY || window.pageYOffset || 0;
@@ -762,8 +770,7 @@ window.PC_PUSH = { enable: enable };
       if (!eligible()) return;
       if (Notification.permission === 'granted') return;
       if (localStorage.getItem('prestige_push_off') === '1') return;
-      card.style.display = '';
-      card.classList.remove('hide');
+      shiftCompensate(function(){ card.style.display = ''; card.classList.remove('hide'); });
     } catch (e) {}
   }
   window.PC_SHOW_PUSH_CARD = showCard;
@@ -779,7 +786,7 @@ window.PC_PUSH = { enable: enable };
         var r = await call('pushsub', { token: localStorage.getItem('prestige_cust_tok') || '', fid: fid, ua: navigator.userAgent.slice(0, 120) });
         if (!r || !r.ok) throw new Error('server');
         var card = document.getElementById('notify-card');
-        card.style.display = 'none';
+        shiftCompensate(function(){ card.style.display = 'none'; });
       } catch (e) {
         b.disabled = false;
         b.textContent = 'شغّل الإشعارات';
