@@ -740,8 +740,8 @@ font-size:20px;line-height:1;padding:6px 8px;font-family:inherit}
       var S2 = svcs[s2];
       var px = en ? (S2.labelEn || S2.label || '') : (S2.label || '');
       var tr2 = en ? SVC_EN[S2.name] : null;
-      var sName = tr2 ? tr2.n : S2.name;
-      var sDesc = tr2 ? tr2.d : (S2.desc || '');
+      var sName = en ? (String(S2.nameEn || '').trim() || (tr2 && tr2.n) || S2.name) : S2.name;
+      var sDesc = en ? (String(S2.descEn || '').trim() || (tr2 && tr2.d) || S2.desc || '') : (S2.desc || '');
       sh += '<div class="srow"><div class="nm">' + esc(sName) +
              (sDesc ? ('<small>' + esc(sDesc) + '</small>') : '') +
              '</div><div class="px">' + esc(px) + '</div></div>';
@@ -1001,7 +1001,7 @@ font-size:20px;line-height:1;padding:6px 8px;font-family:inherit}
   $('btn-lang-login').addEventListener('click', function(){ setLang(isEn() ? 'ar' : 'en'); });
 
   /* ===== النسخة الجديدة: بنقارن رقم نسختنا بالرقم المنشور في build.txt ===== */
-  var BUILD = 'b20261219-2000';
+  var BUILD = 'b20261219-2100';
   var BUILD_URL = 'https://prestige-daily.github.io/build.txt';
   function refreshNewBuildFlag(){
     var el = $('newver'); if (!el) return;
