@@ -495,6 +495,13 @@ font-size:20px;line-height:1;padding:6px 8px;font-family:inherit}
     'العربية': 'Arabic',
     'إغلاق': 'Close'
   };
+  var PAY_EN = { 'كاش':'Cash', 'فوري':'Fawry', 'فاليو':'ValU', 'كريديت أجريكول':'Credit Agricole', 'امان':'Aman', 'أمان':'Aman', 'انستاباي':'InstaPay', 'فيزا':'Visa', 'محفظة':'Wallet' };
+  var BR_EN = { 'رشدي':'Roshdy', 'الشاطبي':'El Shatby', 'سموحة':'Smouha', 'سيدي جابر':'Sidi Gaber', 'العجمي':'Agami' };
+  function trKey(map, x){
+    var s2 = String(x == null ? '' : x);
+    for (var k in map){ if (s2.indexOf(k) === 0) return map[k] + s2.slice(k.length); }
+    return s2;
+  }
   var SVC_EN = {
     'غسيل داخلى و خارجى': { n: 'Interior & exterior wash', d: 'Includes polishing the trim and dashboard, tyre dressing and floor mats.' },
     'كيماوى ماتور': { n: 'Chemical engine wash', d: 'Chemical engine wash.' },
@@ -510,6 +517,10 @@ font-size:20px;line-height:1;padding:6px 8px;font-family:inherit}
     'غسيل ارضيه او فرش او ابواب او سقف': { n: 'Floor, upholstery, doors or roof wash', d: '' },
     'طبقة واكس': { n: 'Wax layer', d: '' },
     'أعمال سمكره وطلاء': { n: 'Bodywork and paint', d: 'Visit our Roshdy branch for a free assessment.' },
+    'اسكرين بروتكشن': { n: 'Screen protection', d: '' },
+    'تلميع واكس': { n: 'Wax polish', d: '' },
+    'غسيل اجراء كيماوى': { n: 'Chemical floor wash', d: '' },
+    'غسيل ارضيه او فرش او ابواب او سقف': { n: 'Floor, upholstery, doors or roof wash', d: '' },
   };
   var PH = {
     'اسمك': 'Your name',
@@ -569,11 +580,15 @@ font-size:20px;line-height:1;padding:6px 8px;font-family:inherit}
   }
 
   function translateStatic(){
-    var root = $('app'); if (!root) return;
+    var root = document.body || $('app'); if (!root) return;
     var en = isEn();
     var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null, false);
     var n, list = [];
-    while ((n = w.nextNode())) list.push(n);
+    while ((n = w.nextNode())) {
+      var pe = n.parentElement ? n.parentElement.tagName : '';
+      if (pe === 'SCRIPT' || pe === 'STYLE') continue;
+      list.push(n);
+    }
     for (var i = 0; i < list.length; i++){
       var node = list[i];
       if (node.__ar == null) node.__ar = node.nodeValue;
@@ -705,15 +720,16 @@ font-size:20px;line-height:1;padding:6px 8px;font-family:inherit}
         var J = jobs[j], rows = '';
         for (var k = 0; k < (J.services || []).length; k++){
           var sv = J.services[k];
-          rows += '<div class="svc"><div>' + esc(sv.s) + '</div><div class="p">' + cur(sv.p) + '</div></div>';
+          var svN = en ? ((SVC_EN[sv.s] && SVC_EN[sv.s].n) || sv.s) : sv.s;
+          rows += '<div class="svc"><div>' + esc(svN) + '</div><div class="p">' + cur(sv.p) + '</div></div>';
         }
         h += '<div class="job">' +
              '<div class="hd"><div class="dt">' + esc(en ? (J.dateEn || J.dateAr) : J.dateAr) + '</div>' +
              (J.order ? '<div class="ord">' + T('أمر #', 'Order #') + esc(J.order) + '</div>' : '') + '</div>' +
              rows +
              '<div class="tot"><div>' + T('الإجمالي', 'Total') + '</div><div class="gold">' + cur(J.total) + '</div></div>' +
-             '<div class="ft">' + esc(J.pay || '') + (J.tech ? (T(' · الفني: ', ' · Technician: ') + esc(en ? tr(J.tech) : J.tech)) : '') +
-             (J.branch ? (' · ' + esc(J.branch)) : '') +
+             '<div class="ft">' + esc(en ? trKey(PAY_EN, J.pay) : (J.pay || '')) + (J.tech ? (T(' · الفني: ', ' · Technician: ') + esc(en ? tr(J.tech) : J.tech)) : '') +
+             (J.branch ? (' · ' + esc(en ? trKey(BR_EN, J.branch) : J.branch)) : '') +
              (J.car ? ('<br>' + esc(J.car)) : '') + '</div></div>';
       }
       $('hist-list').innerHTML = h;
@@ -985,7 +1001,7 @@ font-size:20px;line-height:1;padding:6px 8px;font-family:inherit}
   $('btn-lang-login').addEventListener('click', function(){ setLang(isEn() ? 'ar' : 'en'); });
 
   /* ===== النسخة الجديدة: بنقارن رقم نسختنا بالرقم المنشور في build.txt ===== */
-  var BUILD = 'b20261219-1930';
+  var BUILD = 'b20261219-2000';
   var BUILD_URL = 'https://prestige-daily.github.io/build.txt';
   function refreshNewBuildFlag(){
     var el = $('newver'); if (!el) return;
