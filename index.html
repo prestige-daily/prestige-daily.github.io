@@ -109,6 +109,7 @@ font-size:15px;font-weight:800}
 .ratecard .btn{margin-top:12px;padding:13px}
 .tab .bdg{display:inline-block;min-width:18px;height:18px;line-height:18px;border-radius:9px;background:#d4af37;color:#0a0a0a;font-size:11px;font-weight:800;margin-inline-start:6px;padding:0 5px}
 .rscreen{position:fixed;inset:0;background:#0a0a0a;overflow:auto;z-index:70;padding:18px 18px calc(30px + env(safe-area-inset-bottom))}
+body.locked{position:fixed;top:0;left:0;right:0;width:100%;overflow:hidden}
 .rbox{max-width:520px;margin:0 auto}
 .rbox h3{margin:6px 0 4px;font-size:20px;font-weight:800;color:#f5f1e8}
 .rjob{font-size:12.5px;color:#8f8a7d;line-height:1.8;margin-bottom:6px}
@@ -420,8 +421,30 @@ font-size:20px;line-height:1;padding:6px 8px;font-family:inherit}
     applyLang();
   }
 
-  function openSide(){ $('side').classList.remove('hide'); }
-  function closeSide(){ $('side').classList.add('hide'); }
+  var SCY = 0;
+  /* العميل يفضل واقف مكانه: بنحفظ البوزيشن ونرجّعه بعد أي إعادة رسم */
+  function keepScrollAt(y){
+    var put = function(){ if (Math.abs((window.scrollY || 0) - y) > 1) window.scrollTo(0, y); };
+    requestAnimationFrame(function(){ put(); requestAnimationFrame(put); });
+    setTimeout(put, 80);
+  }
+  function keepScroll(fn){ var y = window.scrollY || 0; try { fn(); } catch(e){} if (y > 0) keepScrollAt(y); }
+  function lockScroll(){
+    try {
+      SCY = window.scrollY || window.pageYOffset || 0;
+      document.body.style.top = (-SCY) + 'px';
+      document.body.classList.add('locked');
+    } catch(e){}
+  }
+  function unlockScroll(){
+    try {
+      document.body.classList.remove('locked');
+      document.body.style.top = '';
+      keepScrollAt(SCY);
+    } catch(e){}
+  }
+  function openSide(){ lockScroll(); $('side').classList.remove('hide'); }
+  function closeSide(){ $('side').classList.add('hide'); unlockScroll(); }
 
   function showLogin(){
     var mo = $('out-modal'); if (mo) mo.classList.add('hide');
@@ -534,6 +557,7 @@ font-size:20px;line-height:1;padding:6px 8px;font-family:inherit}
     for (var i = 0; i < yn.length; i++) yn[i].classList.remove('on');
     paintStars();
     $('rate-screen').classList.remove('hide');
+    lockScroll(); try { $('rate-screen').scrollTop = 0; } catch(e){}
     translateStatic();
   }
   function sendRate(){
@@ -553,6 +577,7 @@ font-size:20px;line-height:1;padding:6px 8px;font-family:inherit}
       $('btn-rate-send').disabled = false;
       if (!r || !r.ok){ err.textContent = T('مش قادر أسجل التقييم، جرب تاني.', "Couldn't save your rating, please try again."); return; }
       $('rate-screen').classList.add('hide');
+      unlockScroll();
       S.justRated = true;
       loadHome();
     }).catch(function(){ $('btn-rate-send').disabled = false; err.textContent = T('النت قطع، جرب تاني.', 'Connection dropped, please try again.'); });
@@ -571,9 +596,12 @@ font-size:20px;line-height:1;padding:6px 8px;font-family:inherit}
         if (r && r.error !== 'auth') $('login-err').textContent = T('حصلت مشكلة، جرب تدخل تاني.', 'Something went wrong, please sign in again.');
         return;
       }
+      var __wasHome = !$('scr-home').classList.contains('hide');
+      var __y = window.scrollY || 0;
       if (r.phone) nativePhone(r.phone);
       showHome();
       render(r);
+      if (__wasHome && __y > 0) keepScrollAt(__y);
       if (wantJob && r.pending) openRate();
     }).catch(function(){
       showLogin();
@@ -621,13 +649,15 @@ font-size:20px;line-height:1;padding:6px 8px;font-family:inherit}
     tabs[t].addEventListener('click', function(ev){
       var name = ev.currentTarget.getAttribute('data-tab');
       for (var u = 0; u < tabs.length; u++) tabs[u].classList.toggle('on', tabs[u] === ev.currentTarget);
-      $('pane-hist').classList.toggle('hide', name !== 'hist');
-      $('pane-svc').classList.toggle('hide', name !== 'svc');
+      keepScroll(function(){
+        $('pane-hist').classList.toggle('hide', name !== 'hist');
+        $('pane-svc').classList.toggle('hide', name !== 'svc');
+      });
     });
   }
 
   $('btn-rate').addEventListener('click', openRate);
-  $('btn-rate-cancel').addEventListener('click', function(){ $('rate-screen').classList.add('hide'); });
+  $('btn-rate-cancel').addEventListener('click', function(){ $('rate-screen').classList.add('hide'); unlockScroll(); });
   $('btn-rate-send').addEventListener('click', sendRate);
   var starBtns = document.querySelectorAll('.stars button');
   for (var sb = 0; sb < starBtns.length; sb++){
