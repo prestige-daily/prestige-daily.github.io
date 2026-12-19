@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0a0a0a">
 <meta name="robots" content="noindex, nofollow">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
 <link rel="manifest" href="/manifest.json">
 <link rel="apple-touch-icon" href="/icon-180.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
@@ -183,10 +186,10 @@ font-size:20px;line-height:1;padding:6px 8px;font-family:inherit}
         </div>
         <label class="chk"><input type="checkbox" id="in-remember" checked><span>تذكرني على الجهاز</span></label>
         <button class="btn" id="btn-login">دخول</button>
+        <a class="btn2 dl" id="btn-download" href="prestige.apk" download="prestige.apk">نزّل التطبيق</a>
+        <div class="hint" style="margin-top:8px;font-size:12px">مش بيتحمّل؟ <a href="https://github.com/prestige-daily/prestige-customer/releases/latest/download/prestige.apk" class="gold" rel="noopener">حمّله من لينك تاني</a></div>
         <div class="hint" style="margin-top:12px">معندكش حساب؟ <a href="#" id="go-register" class="gold" style="font-weight:800">اعمل حساب جديد</a></div>
         <div class="err" id="login-err"></div>
-        <a class="btn2 dl" id="btn-download" href="prestige.apk" download="prestige.apk">نزّل التطبيق</a>
-        <div class="hint" style="margin-top:10px">مش بيتحمّل؟ <a href="https://github.com/prestige-daily/prestige-customer/releases/latest/download/prestige.apk" class="gold" rel="noopener">حمّله من لينك تاني</a></div>
       </div>
       <div class="hint">
         الكود مكتوب على فاتورتك تحت الإجمالي: <b>«كود حسابك على التطبيق»</b>.<br>
@@ -840,7 +843,7 @@ font-size:20px;line-height:1;padding:6px 8px;font-family:inherit}
   $('btn-lang-login').addEventListener('click', function(){ setLang(isEn() ? 'ar' : 'en'); });
 
   /* ===== النسخة الجديدة: بنقارن رقم نسختنا بالرقم المنشور في build.txt ===== */
-  var BUILD = 'b20261219-1530';
+  var BUILD = 'b20261219-1545';
   var BUILD_URL = 'https://prestige-daily.github.io/build.txt';
   function refreshNewBuildFlag(){
     var el = $('newver'); if (!el) return;
@@ -869,6 +872,19 @@ font-size:20px;line-height:1;padding:6px 8px;font-family:inherit}
   });
   checkBuild();
   setTimeout(refreshNewBuildFlag, 1200);
+
+  /* نسخة قديمة في الكاش؟ نعمل ريفريش واحد صامت بالنسخة الجديدة، من غير بانر */
+  (function(){
+    try {
+      if (sessionStorage.getItem('bc') === BUILD) return;
+      fetch('build.txt?_=' + Date.now(), { cache: 'no-store' }).then(function(r){ return r.text(); }).then(function(t){
+        var b = String(t || '').split(String.fromCharCode(10))[0].trim();
+        if (!b || b === BUILD) return;
+        sessionStorage.setItem('bc', b);
+        location.replace(location.pathname + '?v=' + encodeURIComponent(b));
+      }).catch(function(){});
+    } catch (eB) {}
+  })();
 
   applyDir();
   try { S.token = localStorage.getItem(TOK_KEY) || ''; } catch(e){ S.token = ''; }
