@@ -82,7 +82,7 @@ border:1px solid #232323;border-radius:16px;padding:14px 16px;margin-top:10px}
 .srow .nm{font-size:15.5px;font-weight:700;line-height:1.5}
 .srow .nm small{display:block;font-size:11.5px;color:#8f8a7d;font-weight:600;margin-top:4px;line-height:1.6}
 .srow .px{font-size:14px;color:#d4af37;font-weight:800;white-space:nowrap;direction:ltr}
-.srow .px small{display:block;font-size:10.5px;color:#8f8a7d;font-weight:600;direction:rtl;margin-top:3px}
+.srow .px small{display:block;font-size:10.5px;color:#8f8a7d;font-weight:600;direction:rtl;margin-top:3px}html[dir="ltr"] .srow .px small{direction:ltr;text-align:right}
 .job{background:#131313;border:1px solid #232323;border-radius:18px;padding:15px 16px;margin-top:12px}
 .job .hd{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
 .ord{font-size:12px;font-weight:800;color:#0a0a0a;background:#d4af37;border-radius:9px;padding:3px 9px;letter-spacing:.2px;white-space:nowrap;direction:ltr;unicode-bidi:isolate}
@@ -275,7 +275,7 @@ font-size:20px;line-height:1;padding:6px 8px;font-family:inherit}
       <div class="card" style="margin-top:6px">
         <div class="lbl">أهلاً</div>
         <div class="big" id="u-name">—</div>
-        <div class="muted" id="u-phone" style="direction:ltr;text-align:right"></div>
+        <div class="muted" id="u-phone" style="direction:ltr;text-align:end"></div>
       </div>
       <div class="card hide" id="notify-card" style="display:none">
         <div class="lbl">تنبيهات</div>
@@ -406,6 +406,47 @@ font-size:20px;line-height:1;padding:6px 8px;font-family:inherit}
   var S = { token: '', data: null };
 
   var D = {
+    'برستيج': 'Prestige',
+    'برستيج · رشدي والشاطبي · الإسكندرية': 'Prestige · Roshdy & El Shatby · Alexandria',
+    'معندكش حساب؟': 'No account?',
+    'اعمل حساب جديد': 'Create an account',
+    'الكود مكتوب على فاتورتك تحت الإجمالي:': 'The code is printed on your invoice under the total:',
+    '«كود حسابك على التطبيق»': '«Your app account code»',
+    'مش لاقيه؟ كلم الفرع وهنبعتلك فاتورتك.': 'Can\'t find it? Call the branch and we\'ll send you your invoice.',
+    'اعمل حسابك': 'Create your account',
+    'اكتب اسمك ورقم موبايلك. هنطلعلك كود ثابت تقوله للموظف في الفرع.': 'Enter your name and mobile number. We will give you a fixed code to tell the staff at the branch.',
+    'الاسم': 'Name',
+    'اعمل الحساب': 'Create account',
+    'ده كودك': 'This is your code',
+    'قول الكود ده للموظف في الفرع عشان يفتح لك العملية. الكود ثابت على رقمك ومش بيتغير.': 'Tell this code to the staff at the branch so they can open your job. The code is fixed to your number and never changes.',
+    'تمام': 'Done',
+    'تحديث': 'Refresh',
+    'فيه نسخة جديدة — اضغط تحديث للحصول عليها': 'A new version is available — press Refresh to get it.',
+    'تنبيهات': 'Notifications',
+    'فعّل التنبيهات عشان نبلغك لما تخلص خدمتك وتقدر تقيّمها.': 'Turn on notifications so we can tell you when your service is done and you can rate it.',
+    'شغّل الإشعارات': 'Enable notifications',
+    'شكراً لك — رأيك وصلنا ووصل للفرع 🎉': 'Thank you — your feedback reached us and the branch 🎉',
+    'الغسلة الجاية علينا مجاناً 🎉': 'Your next wash is on us, free 🎉',
+    'المبلغ المسجل': 'Recorded amount',
+    '— ده اللي دفعته؟': '— is this what you paid?',
+    'اللغة · Language': 'Language',
+    'كودك': 'Your code',
+    'عن البرنامج': 'About the app',
+    'إغلاق · Close': 'Close',
+    'الكود اللي بتقوله للموظف في الفرع:': 'The code you tell the staff at the branch:',
+    'ثابت على رقمك ومش بيتغير.': 'Fixed to your number, never changes.',
+    'النسخة:': 'Version:',
+    'تطبيق برستيج للعملاء — تابع لبرستيج كار كير، الإسكندرية': 'Prestige customer app — by Prestige Car Care, Alexandria',
+    'تشوف فيه شغل عربيتك، وعداد غسلاتك، وتقييمك': 'See your car\'s jobs, your wash counter, and your ratings',
+    'بيشتغل على الأندرويد، والآيفون من المتصفح، وعلى الكمبيوتر': 'Works on Android, on iPhone from the browser, and on desktop',
+    'للتواصل:': 'Contact:',
+    'نسخ الإيميل': 'Copy email',
+    'عشان تحط برستيج على شاشتك:': 'To add Prestige to your home screen:',
+    'زرار المشاركة': 'the Share button',
+    'ثم': 'then',
+    'إضافة إلى الشاشة الرئيسية': 'Add to Home Screen',
+    'برستيج - حسابي': 'Prestige - My account',
+
     'حسابي': 'My account',
     'ادخل على حسابك': 'Sign in to your account',
     'اكتب رقم الموبايل اللي بتتعامل بيه مع برستيج، والكود اللي على فاتورتك.': 'Enter the mobile number you use with Prestige, and the code printed on your invoice.',
@@ -454,7 +495,27 @@ font-size:20px;line-height:1;padding:6px 8px;font-family:inherit}
     'العربية': 'Arabic',
     'إغلاق': 'Close'
   };
+  var SVC_EN = {
+    'غسيل داخلى و خارجى': { n: 'Interior & exterior wash', d: 'Includes polishing the trim and dashboard, tyre dressing and floor mats.' },
+    'كيماوى ماتور': { n: 'Chemical engine wash', d: 'Chemical engine wash.' },
+    'كيماوى جنوط': { n: 'Chemical wheel wash', d: 'Chemical cleaning of the wheels.' },
+    'غسيل كيماوى فالكامل': { n: 'Full chemical interior wash', d: 'Full chemical wash of the interior upholstery (roof, floor, doors and pillars).' },
+    'تلميع بولش': { n: 'Polish', d: 'Machine polish.' },
+    'ازالة تكليح': { n: 'Scratch removal', d: '' },
+    'غسيل خارجي فقط': { n: 'Exterior wash only', d: 'Includes tyre dressing and the exterior trim.' },
+    'غسيل داخلي فقط': { n: 'Interior wash only', d: 'Includes dashboard polish and floor mats.' },
+    'داخلي و خارجي و رفع السياره': { n: 'Interior, exterior and car lift', d: '' },
+    'رفع السياره فقط و غسيل الشاسيه': { n: 'Car lift and chassis wash', d: 'El Shatby branch only.' },
+    'غسيل موتور جاز': { n: 'Diesel engine wash', d: '' },
+    'غسيل ارضيه او فرش او ابواب او سقف': { n: 'Floor, upholstery, doors or roof wash', d: '' },
+    'طبقة واكس': { n: 'Wax layer', d: '' },
+    'أعمال سمكره وطلاء': { n: 'Bodywork and paint', d: 'Visit our Roshdy branch for a free assessment.' },
+  };
   var PH = {
+    'اسمك': 'Your name',
+    'اكتب المبلغ اللي دفعته': 'Enter the amount you paid',
+    'رأيك بيفرق معانا': 'Your feedback matters',
+
     'اكتب المبلغ اللي دفعته': 'Amount you paid',
     'رأيك بيفرق معانا': 'Your opinion matters to us'
   };
@@ -503,6 +564,7 @@ font-size:20px;line-height:1;padding:6px 8px;font-family:inherit}
     var en = isEn();
     document.documentElement.lang = en ? 'en' : 'ar';
     document.documentElement.dir = en ? 'ltr' : 'rtl';
+    try { document.title = en ? 'Prestige - My account' : 'برستيج - حسابي'; } catch (eT) {}
     var b = $('btn-lang-login'); if (b) b.textContent = en ? 'العربية' : 'English';
   }
 
@@ -661,8 +723,11 @@ font-size:20px;line-height:1;padding:6px 8px;font-family:inherit}
     for (var s2 = 0; s2 < svcs.length; s2++){
       var S2 = svcs[s2];
       var px = en ? (S2.labelEn || S2.label || '') : (S2.label || '');
-      sh += '<div class="srow"><div class="nm">' + esc(S2.name) +
-             (S2.desc ? ('<small>' + esc(S2.desc) + '</small>') : '') +
+      var tr2 = en ? SVC_EN[S2.name] : null;
+      var sName = tr2 ? tr2.n : S2.name;
+      var sDesc = tr2 ? tr2.d : (S2.desc || '');
+      sh += '<div class="srow"><div class="nm">' + esc(sName) +
+             (sDesc ? ('<small>' + esc(sDesc) + '</small>') : '') +
              '</div><div class="px">' + esc(px) + '</div></div>';
     }
     if (!sh) sh = '<div class="empty">' + T('مفيش خدمات متسجلة.', 'No services listed.') + '</div>';
@@ -809,38 +874,38 @@ font-size:20px;line-height:1;padding:6px 8px;font-family:inherit}
     var ph = digits($('fg-phone').value);
     var err = $('fg-err'); err.textContent = '';
     $('fg-register').classList.add('hide');
-    if (!/^01[0-9]{9}$/.test(ph)) { err.textContent = 'اكتب رقم موبايل مصري صحيح (01xxxxxxxxx).'; return; }
+    if (!/^01[0-9]{9}$/.test(ph)) { err.textContent = T('اكتب رقم موبايل مصري صحيح (01xxxxxxxxx).', "Enter a valid Egyptian mobile number (01xxxxxxxxx)."); return; }
     $('btn-forgot').disabled = true;
     call('forgot', { phone: ph }).then(function(r){
       $('btn-forgot').disabled = false;
       if (r && r.ok) { showCodeCard(r.name, r.code, 'login'); return; }
       var e = (r && r.error) || '';
-      if (e === 'phone') err.textContent = 'الرقم مش صح.';
+      if (e === 'phone') err.textContent = T('الرقم مش صح.', "Wrong number.");
       else if (e === 'nocust') { err.textContent = 'الرقم ده مش متسجل عندنا.'; $('fg-register').classList.remove('hide'); }
-      else err.textContent = 'مش قادر أجيب الكود، جرب تاني.';
-    }).catch(function(){ $('btn-forgot').disabled = false; err.textContent = 'النت قطع، جرب تاني.'; });
+      else err.textContent = T('مش قادر أجيب الكود، جرب تاني.', "Couldn't get the code, try again.");
+    }).catch(function(){ $('btn-forgot').disabled = false; err.textContent = T('النت قطع، جرب تاني.', "Connection dropped, try again."); });
   }
   function doRegister(){
     var nm = String($('reg-name').value || '').trim().replace(/ {2,}/g, ' ');
     var ph = digits($('reg-phone').value);
     var err = $('reg-err'); err.textContent = '';
-    if (nm.length < 3) { err.textContent = 'اكتب اسمك.'; return; }
-    if (!/^01[0-9]{9}$/.test(ph)) { err.textContent = 'اكتب رقم موبايل مصري صحيح (01xxxxxxxxx).'; return; }
+    if (nm.length < 3) { err.textContent = T('اكتب اسمك.', "Enter your name."); return; }
+    if (!/^01[0-9]{9}$/.test(ph)) { err.textContent = T('اكتب رقم موبايل مصري صحيح (01xxxxxxxxx).', "Enter a valid Egyptian mobile number (01xxxxxxxxx)."); return; }
     $('btn-register').disabled = true;
     call('register', { name: nm, phone: ph }).then(function(r){
       $('btn-register').disabled = false;
       if (!r || !r.ok) {
         var e = (r && r.error) || '';
-        if (e === 'phone') err.textContent = 'الرقم مش صح.';
-        else if (e === 'name') err.textContent = 'اكتب اسمك كامل.';
-        else if (e === 'busy') err.textContent = 'جرب تاني بعد لحظة.';
-        else err.textContent = 'مش قادر أعمل الحساب، جرب تاني.';
+        if (e === 'phone') err.textContent = T('الرقم مش صح.', "Wrong number.");
+        else if (e === 'name') err.textContent = T('اكتب اسمك كامل.', "Enter your full name.");
+        else if (e === 'busy') err.textContent = T('جرب تاني بعد لحظة.', "Try again in a moment.");
+        else err.textContent = T('مش قادر أعمل الحساب، جرب تاني.', "Couldn't create the account, try again.");
         return;
       }
       S.token = r.token;
       try { localStorage.setItem(TOK_KEY, r.token); } catch (eL) {}
       showCodeCard(r.name, r.code);
-    }).catch(function(){ $('btn-register').disabled = false; err.textContent = 'النت قطع، جرب تاني.'; });
+    }).catch(function(){ $('btn-register').disabled = false; err.textContent = T('النت قطع، جرب تاني.', "Connection dropped, try again."); });
   }
   $('go-register').addEventListener('click', function(ev){ ev.preventDefault(); showRegister(); });
   $('reg-back').addEventListener('click', function(){ showLogin(); });
@@ -866,7 +931,7 @@ font-size:20px;line-height:1;padding:6px 8px;font-family:inherit}
   });
   $('about-copy').addEventListener('click', function(){
     var b = $('about-copy'), mail = 'Prestigedailyapp@gmail.com';
-    function done(){ b.textContent = 'تم النسخ'; setTimeout(function(){ b.textContent = 'نسخ الإيميل'; }, 1600); }
+    function done(){ b.textContent = T('تم النسخ', 'Copied'); setTimeout(function(){ b.textContent = T('نسخ الإيميل', 'Copy email'); }, 1600); }
     try {
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(mail).then(done, function(){ done(); });
@@ -920,7 +985,7 @@ font-size:20px;line-height:1;padding:6px 8px;font-family:inherit}
   $('btn-lang-login').addEventListener('click', function(){ setLang(isEn() ? 'ar' : 'en'); });
 
   /* ===== النسخة الجديدة: بنقارن رقم نسختنا بالرقم المنشور في build.txt ===== */
-  var BUILD = 'b20261219-1830';
+  var BUILD = 'b20261219-1930';
   var BUILD_URL = 'https://prestige-daily.github.io/build.txt';
   function refreshNewBuildFlag(){
     var el = $('newver'); if (!el) return;
