@@ -137,8 +137,12 @@ body.locked{position:fixed;top:0;left:0;right:0;width:100%;overflow:hidden}
 
 .brandbar{display:flex;align-items:center;justify-content:space-between}
 .brandbar #btn-menu{order:-1;flex:0 0 auto}
-.brandbar #btn-out{order:2;flex:0 0 auto}
+.brandbar #btn-refresh{order:2;flex:0 0 auto}
 .brandbar .brand{order:1;flex:1 1 auto;text-align:center}
+.newver{display:flex;align-items:center;gap:10px;margin:10px 18px 0;padding:10px 12px;border:1px solid rgba(212,175,55,.45);border-radius:16px;background:rgba(212,175,55,.10)}
+.newver.hide{display:none}
+.newver-t{flex:1 1 auto;min-width:0;font-size:13.5px;line-height:1.7;color:#f5f1e8}
+.newver-b{flex:0 0 auto;background:#d4af37;color:#0a0a0a;border:0;border-radius:12px;padding:9px 14px;font-family:inherit;font-size:13.5px;font-weight:800}
 @media (display-mode: standalone){
   .brandbar{padding-top:calc(12px + env(safe-area-inset-top))}
 }
@@ -184,7 +188,11 @@ font-size:20px;line-height:1;padding:6px 8px;font-family:inherit}
   <section id="scr-home" class="hide">
     <div class="brandbar">
       <div class="brand">برستيج<small>حسابي</small></div>
-      <button class="menu" id="btn-menu">☰</button><button class="ghost" id="btn-out">خروج</button>
+      <button class="menu" id="btn-menu">☰</button><button class="ghost" id="btn-refresh">تحديث</button>
+    </div>
+    <div class="newver hide" id="newver">
+      <div class="newver-t">فيه نسخة جديدة — اضغط تحديث للحصول عليها</div>
+      <button class="newver-b" id="newvergo">تحديث</button>
     </div>
     <div class="pad">
       <div class="card" style="margin-top:6px">
@@ -273,6 +281,7 @@ font-size:20px;line-height:1;padding:6px 8px;font-family:inherit}
     <div class="side-t">اللغة · Language</div>
     <button class="side-opt" data-lang="ar">العربية</button>
     <button class="side-opt" data-lang="en">English</button>
+    <button class="side-opt" id="side-out">خروج</button>
     <button class="side-close" id="side-close">إغلاق · Close</button>
   </div>
 </div>
@@ -649,7 +658,7 @@ font-size:20px;line-height:1;padding:6px 8px;font-family:inherit}
 
   $('btn-login').addEventListener('click', doLogin);
   $('in-code').addEventListener('keydown', function(ev){ if (ev.key === 'Enter') doLogin(); });
-  $('btn-out').addEventListener('click', function(){ $('out-modal').classList.remove('hide'); translateStatic(); });
+  $('side-out').addEventListener('click', function(){ closeSide(); $('out-modal').classList.remove('hide'); translateStatic(); });
   $('btn-out-no').addEventListener('click', function(){ $('out-modal').classList.add('hide'); });
   $('btn-out-yes').addEventListener('click', function(){ showLogin(); });
   var tabs = document.querySelectorAll('.tab');
@@ -693,6 +702,37 @@ font-size:20px;line-height:1;padding:6px 8px;font-family:inherit}
     sideOpts[so].addEventListener('click', function(ev){ setLang(ev.currentTarget.getAttribute('data-lang')); });
   }
   $('btn-lang-login').addEventListener('click', function(){ setLang(isEn() ? 'ar' : 'en'); });
+
+  /* ===== النسخة الجديدة: بنقارن رقم نسختنا بالرقم المنشور في build.txt ===== */
+  var BUILD = 'b20261219-1245';
+  var BUILD_URL = 'https://prestige-daily.github.io/build.txt';
+  function refreshNewBuildFlag(){
+    var el = $('newver'); if (!el) return;
+    var v = '', mine = '';
+    try { v = window.__newBuild || ''; mine = BUILD || ''; } catch (e0) {}
+    if (v && mine && v !== mine) el.classList.remove('hide');
+    else el.classList.add('hide');
+  }
+  function checkBuild(){
+    try {
+      return fetch(BUILD_URL + '?t=' + Date.now(), { cache: 'no-store' })
+        .then(function(r){ return r.ok ? r.text() : ''; })
+        .then(function(t){ window.__newBuild = String(t || '').trim().split('\n')[0].trim(); refreshNewBuildFlag(); })
+        .catch(function(){});
+    } catch (e2) { return null; }
+  }
+  function refreshApp(){
+    checkBuild();
+    if (S.token) loadHome();
+    setTimeout(refreshNewBuildFlag, 1500);
+  }
+  $('btn-refresh').addEventListener('click', refreshApp);
+  $('newvergo').addEventListener('click', function(){
+    try { location.replace(location.pathname + '?b=' + encodeURIComponent(window.__newBuild || Date.now())); }
+    catch (eNB) { location.reload(); }
+  });
+  checkBuild();
+  setTimeout(refreshNewBuildFlag, 1200);
 
   applyDir();
   try { S.token = localStorage.getItem(TOK_KEY) || ''; } catch(e){ S.token = ''; }
