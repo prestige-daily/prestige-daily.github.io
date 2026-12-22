@@ -164,9 +164,17 @@ box-shadow:0 10px 30px rgba(0,0,0,.55);font-size:13.5px;line-height:1.8;color:#f
 #ios-hint b{color:#d4af37;font-weight:800}
 #ios-hint .x{position:absolute;top:6px;left:8px;background:transparent;border:0;color:#8f8a7d;
 font-size:20px;line-height:1;padding:6px 8px;font-family:inherit}
+#topload{position:fixed;top:0;left:0;right:0;height:3px;z-index:200;pointer-events:none;opacity:0;transition:opacity .15s;overflow:hidden;background:transparent}
+#topload.on{opacity:1}
+#topload i{display:block;height:100%;width:35%;background:#d4af37;box-shadow:0 0 10px rgba(212,175,55,.85);animation:tlbar 1.05s ease-in-out infinite}
+@keyframes tlbar{0%{margin-left:-35%}100%{margin-left:100%}}
+.sp{display:inline-block;width:14px;height:14px;border:2px solid currentColor;border-top-color:transparent;border-radius:50%;animation:spn .7s linear infinite;vertical-align:-2px;margin-inline-end:8px}
+@keyframes spn{to{transform:rotate(360deg)}}
+.btn.busy,.btn2.busy,.ghost.busy,.side-opt.busy,.newver-b.busy,.tab.busy{opacity:.75;cursor:default}
 </style>
 </head>
 <body>
+<div id="topload"><i></i></div>
 <div id="app">
 
   <section id="scr-login">
@@ -558,7 +566,7 @@ font-size:20px;line-height:1;padding:6px 8px;font-family:inherit}
     .replace(/[\u06F0-\u06F9]/g, function(d){ return String(d.charCodeAt(0)-0x06F0); })
     .replace(/[^0-9]/g, ''); }
 
-  function call(m, p){
+  function callRaw(m, p){
     return new Promise(function(res, rej){
       var cb = 'pcb' + Math.floor(Math.random() * 1e9);
       var sc = document.createElement('script');
@@ -574,6 +582,39 @@ font-size:20px;line-height:1;padding:6px 8px;font-family:inherit}
       sc.src = API_URL + '?api=1&callback=' + cb + '&m=' + encodeURIComponent(m) + '&p=' + encodeURIComponent(JSON.stringify(p || {}));
       document.body.appendChild(sc);
     });
+  }
+
+  var BUSY = { n: 0 };
+  function topLoad(on){
+    var el = $('topload'); if (!el) return;
+    if (on) el.classList.add('on'); else el.classList.remove('on');
+  }
+  function btnBusy(btn, on){
+    if (!btn) return;
+    if (on){
+      if (!btn.__lbl) btn.__lbl = btn.innerHTML;
+      btn.disabled = true; btn.classList.add('busy');
+      btn.innerHTML = '<span class="sp"></span>' + T('\u062c\u0627\u0631\u064a\u2026', 'Loading\u2026');
+    } else {
+      btn.disabled = false; btn.classList.remove('busy');
+      if (btn.__lbl) { btn.innerHTML = btn.__lbl; btn.__lbl = null; }
+    }
+  }
+  function busyWhile(btn, fn){
+    btnBusy(btn, true);
+    var done = function(){ btnBusy(btn, false); };
+    var p;
+    try { p = fn(); } catch (e) { done(); throw e; }
+    if (p && typeof p.then === 'function') p.then(done, done); else done();
+    return p;
+  }
+  function call(m, p){
+    BUSY.n++;
+    if (BUSY.n === 1) topLoad(true);
+    var end = function(){ BUSY.n = Math.max(0, BUSY.n - 1); if (!BUSY.n) topLoad(false); };
+    var pr;
+    try { pr = callRaw(m, p); } catch (e) { end(); throw e; }
+    return pr.then(function(r){ end(); return r; }, function(e){ end(); throw e; });
   }
 
   function applyDir(){
@@ -803,17 +844,17 @@ font-size:20px;line-height:1;padding:6px 8px;font-family:inherit}
       claim = Number(digits($('rate-claim').value));
       if (!(claim > 0)) { err.textContent = T('اكتب المبلغ اللي دفعته.', 'Enter the amount you paid.'); return; }
     }
-    $('btn-rate-send').disabled = true;
+    btnBusy($('btn-rate-send'), true);
     call('rate', {token: S.token, jobId: P.id, qWork: RST.qWork, qTech: RST.qTech, qSup: RST.qSup,
                   amountOk: RST.amountOk, amountSeen: claim, comment: $('rate-comment').value}).then(function(r){
-      $('btn-rate-send').disabled = false;
+      btnBusy($('btn-rate-send'), false);
       if (!r || !r.ok){ err.textContent = T('مش قادر أسجل التقييم، جرب تاني.', "Couldn't save your rating, please try again."); return; }
       $('rate-screen').classList.add('hide');
       unlockScroll();
       S.lastBranch = P.branch;
       S.justRated = true;
       loadHome();
-    }).catch(function(){ $('btn-rate-send').disabled = false; err.textContent = T('النت قطع، جرب تاني.', 'Connection dropped, please try again.'); });
+    }).catch(function(){ btnBusy($('btn-rate-send'), false); err.textContent = T('النت قطع، جرب تاني.', 'Connection dropped, please try again.'); });
   }
   function nativePhone(p){
     try {
@@ -856,10 +897,10 @@ font-size:20px;line-height:1;padding:6px 8px;font-family:inherit}
     err.textContent = '';
     if (phone.length < 8) { err.textContent = T('اكتب رقم الموبايل كامل.', 'Enter your full mobile number.'); return; }
     if (code.length !== 6) { err.textContent = T('الكود 6 أرقام — تلاقيه على فاتورتك.', "The code is 6 digits — you'll find it on your invoice."); return; }
-    $('btn-login').disabled = true;
+    btnBusy($('btn-login'), true);
     var remember = !!($('in-remember') && $('in-remember').checked);
     call('login', {phone: phone, code: code, remember: remember}).then(function(r){
-      $('btn-login').disabled = false;
+      btnBusy($('btn-login'), false);
       if (r && r.ok && r.token){
         S.token = r.token;
         try { if (remember) localStorage.setItem(TOK_KEY, r.token); else localStorage.removeItem(TOK_KEY); } catch(e){}
@@ -875,7 +916,7 @@ font-size:20px;line-height:1;padding:6px 8px;font-family:inherit}
       else if (e === 'code') err.textContent = T('الكود غلط.', 'Wrong code.') + (r && r.left != null ? T(' فاضلك ' + r.left + ' محاولات.', ' ' + r.left + ' tries left.') : '');
       else err.textContent = T('مش قادر أدخلك، جرب تاني.', "Couldn't sign you in, please try again.");
     }).catch(function(){
-      $('btn-login').disabled = false;
+      btnBusy($('btn-login'), false);
       err.textContent = T('مش قادر أوصل للسيرفر، جرب تاني.', "Can't reach the server, please try again.");
     });
   }
@@ -917,15 +958,15 @@ font-size:20px;line-height:1;padding:6px 8px;font-family:inherit}
     var err = $('fg-err'); err.textContent = '';
     $('fg-register').classList.add('hide');
     if (!/^01[0-9]{9}$/.test(ph)) { err.textContent = T('اكتب رقم موبايل مصري صحيح (01xxxxxxxxx).', "Enter a valid Egyptian mobile number (01xxxxxxxxx)."); return; }
-    $('btn-forgot').disabled = true;
+    btnBusy($('btn-forgot'), true);
     call('forgot', { phone: ph }).then(function(r){
-      $('btn-forgot').disabled = false;
+      btnBusy($('btn-forgot'), false);
       if (r && r.ok) { showCodeCard(r.name, r.code, 'login'); return; }
       var e = (r && r.error) || '';
       if (e === 'phone') err.textContent = T('الرقم مش صح.', "Wrong number.");
       else if (e === 'nocust') { err.textContent = 'الرقم ده مش متسجل عندنا.'; $('fg-register').classList.remove('hide'); }
       else err.textContent = T('مش قادر أجيب الكود، جرب تاني.', "Couldn't get the code, try again.");
-    }).catch(function(){ $('btn-forgot').disabled = false; err.textContent = T('النت قطع، جرب تاني.', "Connection dropped, try again."); });
+    }).catch(function(){ btnBusy($('btn-forgot'), false); err.textContent = T('النت قطع، جرب تاني.', "Connection dropped, try again."); });
   }
   function doRegister(){
     var nm = String($('reg-name').value || '').trim().replace(/ {2,}/g, ' ');
@@ -933,9 +974,9 @@ font-size:20px;line-height:1;padding:6px 8px;font-family:inherit}
     var err = $('reg-err'); err.textContent = '';
     if (nm.length < 3) { err.textContent = T('اكتب اسمك.', "Enter your name."); return; }
     if (!/^01[0-9]{9}$/.test(ph)) { err.textContent = T('اكتب رقم موبايل مصري صحيح (01xxxxxxxxx).', "Enter a valid Egyptian mobile number (01xxxxxxxxx)."); return; }
-    $('btn-register').disabled = true;
+    btnBusy($('btn-register'), true);
     call('register', { name: nm, phone: ph }).then(function(r){
-      $('btn-register').disabled = false;
+      btnBusy($('btn-register'), false);
       if (!r || !r.ok) {
         var e = (r && r.error) || '';
         if (e === 'phone') err.textContent = T('الرقم مش صح.', "Wrong number.");
@@ -947,7 +988,7 @@ font-size:20px;line-height:1;padding:6px 8px;font-family:inherit}
       S.token = r.token;
       try { localStorage.setItem(TOK_KEY, r.token); } catch (eL) {}
       showCodeCard(r.name, r.code);
-    }).catch(function(){ $('btn-register').disabled = false; err.textContent = T('النت قطع، جرب تاني.', "Connection dropped, try again."); });
+    }).catch(function(){ btnBusy($('btn-register'), false); err.textContent = T('النت قطع، جرب تاني.', "Connection dropped, try again."); });
   }
   $('go-register').addEventListener('click', function(ev){ ev.preventDefault(); showRegister(); });
   $('reg-back').addEventListener('click', function(){ showLogin(); });
@@ -956,7 +997,7 @@ font-size:20px;line-height:1;padding:6px 8px;font-family:inherit}
   $('fg-back').addEventListener('click', function(){ showLogin(); });
   $('fg-register').addEventListener('click', function(){ showRegister(); });
   $('btn-register').addEventListener('click', doRegister);
-  $('code-ok').addEventListener('click', function(){ if (S.codeBack === 'login') { S.codeBack = 'home'; showLogin(); return; } loadHome(); });
+  $('code-ok').addEventListener('click', function(){ if (S.codeBack === 'login') { S.codeBack = 'home'; showLogin(); return; } busyWhile($('code-ok'), loadHome); });
   $('code-close').addEventListener('click', function(){ $('code-modal').classList.add('hide'); });
   $('side-code').addEventListener('click', function(){
     closeSide();
@@ -1027,7 +1068,7 @@ font-size:20px;line-height:1;padding:6px 8px;font-family:inherit}
   $('btn-lang-login').addEventListener('click', function(){ setLang(isEn() ? 'ar' : 'en'); });
 
   /* ===== النسخة الجديدة: بنقارن رقم نسختنا بالرقم المنشور في build.txt ===== */
-  var BUILD = 'b20261220-0115';
+  var BUILD = 'b20261222-1600';
   var BUILD_URL = 'https://prestige-daily.github.io/build.txt';
   function refreshNewBuildFlag(){
     var el = $('newver'); if (!el) return;
