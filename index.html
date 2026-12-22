@@ -219,7 +219,7 @@ font-size:20px;line-height:1;padding:6px 8px;font-family:inherit}
           window.addEventListener('load', window.__dlVis);
         })();
         </script>
-        <div class="hint" style="margin-top:12px">معندكش حساب؟ <a href="#" id="go-register" class="gold" style="font-weight:800">اعمل حساب جديد</a></div>
+        <div class="hint" style="margin-top:12px">الكود بتجيبه من الفرع — قول للموظف رقمك وهو هيديك كودك.</div>
         <div class="err" id="login-err"></div>
       </div>
       <div class="hint">
@@ -421,6 +421,7 @@ font-size:20px;line-height:1;padding:6px 8px;font-family:inherit}
     'رشدي - الشاطبي ( الاسكندريه )': 'Roshdy - El Shatby ( Alexandria )',
     'مصر الجديده ( القاهره )': 'Heliopolis ( Cairo )',
     'معندكش حساب؟': 'No account?',
+    'الكود بتجيبه من الفرع — قول للموظف رقمك وهو هيديك كودك.': 'Get your code from the branch — tell the staff your number and they will give you your code.',
     'اعمل حساب جديد': 'Create an account',
     'الكود مكتوب على فاتورتك تحت الإجمالي:': 'The code is printed on your invoice under the total:',
     '«كود حسابك على التطبيق»': '«Your app account code»',
@@ -791,6 +792,7 @@ font-size:20px;line-height:1;padding:6px 8px;font-family:inherit}
       var sName = en ? (String(S2.nameEn || '').trim() || (tr2 && tr2.n) || S2.name) : S2.name;
       var sDesc = en ? (String(S2.descEn || '').trim() || (tr2 && tr2.d) || S2.desc || '') : (S2.desc || '');
       sh += '<div class="srow"><div class="nm">' + esc(sName) +
+             (S2.branch ? ('<small>' + esc(S2.branch) + '</small>') : '') +
              (sDesc ? ('<small>' + esc(sDesc) + '</small>') : '') +
              '</div><div class="px">' + esc(px) + '</div></div>';
     }
@@ -990,7 +992,6 @@ font-size:20px;line-height:1;padding:6px 8px;font-family:inherit}
       showCodeCard(r.name, r.code);
     }).catch(function(){ btnBusy($('btn-register'), false); err.textContent = T('النت قطع، جرب تاني.', "Connection dropped, try again."); });
   }
-  $('go-register').addEventListener('click', function(ev){ ev.preventDefault(); showRegister(); });
   $('reg-back').addEventListener('click', function(){ showLogin(); });
   $('go-forgot').addEventListener('click', function(ev){ ev.preventDefault(); showForgot(); });
   $('btn-forgot').addEventListener('click', doForgot);
@@ -1002,7 +1003,18 @@ font-size:20px;line-height:1;padding:6px 8px;font-family:inherit}
   $('side-code').addEventListener('click', function(){
     closeSide();
     var c = (S.data && S.data.code) || '';
-    $('code-modal-big').textContent = c || '------';
+    var cds = (S.data && S.data.codes) || [];
+    var big = $('code-modal-big');
+    if (cds.length > 1){
+      var lines = '';
+      for (var ci = 0; ci < cds.length; ci++){
+        lines += '<div style="font-size:22px;letter-spacing:2px">' + esc(cds[ci].code) +
+                 (cds[ci].branch ? ('<small style="display:block;font-size:11px;letter-spacing:0;color:#8f8a7d;margin-top:2px">' + esc(cds[ci].branch) + '</small>') : '') + '</div>';
+      }
+      big.innerHTML = lines;
+    } else {
+      big.textContent = c || '------';
+    }
     $('code-modal').classList.remove('hide');
     translateStatic();
   });
@@ -1068,7 +1080,7 @@ font-size:20px;line-height:1;padding:6px 8px;font-family:inherit}
   $('btn-lang-login').addEventListener('click', function(){ setLang(isEn() ? 'ar' : 'en'); });
 
   /* ===== النسخة الجديدة: بنقارن رقم نسختنا بالرقم المنشور في build.txt ===== */
-  var BUILD = 'b20261222-1600';
+  var BUILD = 'b20261222-2237';
   var BUILD_URL = 'https://prestige-daily.github.io/build.txt';
   function refreshNewBuildFlag(){
     var el = $('newver'); if (!el) return;
