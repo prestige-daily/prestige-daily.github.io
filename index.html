@@ -407,7 +407,7 @@ font-size:20px;line-height:1;padding:6px 8px;font-family:inherit}
   </div>
 
 </div>
-<script>window.BOOT = (function(){ try { var q = new URLSearchParams(location.search); return { open: q.get("open") || "", job: q.get("job") || "" }; } catch(e) { return { open: "", job: "" }; } })();</script>
+<script>window.BOOT = (function(){ try { var q = new URLSearchParams(location.search); return { open: q.get("open") || "", job: q.get("job") || "", branch: q.get("branch") || "" }; } catch(e) { return { open: "", job: "" }; } })();</script>
 <script>
 (function(){
   var API_URL = 'https://script.google.com/macros/s/AKfycbz627UiqUyTZ73fdU_1ZMOLBvxvkXR3N9qAJQytRN07U7GfIcC7qxOlewJgKY1TW2w8/exec';
@@ -1081,7 +1081,7 @@ font-size:20px;line-height:1;padding:6px 8px;font-family:inherit}
   $('btn-lang-login').addEventListener('click', function(){ setLang(isEn() ? 'ar' : 'en'); });
 
   /* ===== النسخة الجديدة: بنقارن رقم نسختنا بالرقم المنشور في build.txt ===== */
-  var BUILD = 'b20261224-1548';
+  var BUILD = 'b20261224-1558';
   var BUILD_URL = 'https://prestige-daily.github.io/build.txt';
   function refreshNewBuildFlag(){
     var el = $('newver'); if (!el) return;
