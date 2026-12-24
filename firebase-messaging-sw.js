@@ -14,13 +14,14 @@ messaging.onBackgroundMessage(function (payload) {
   var d = payload.data || {};
   self.registration.showNotification(n.title || d.title || 'برستيج', {
     body: n.body || d.body || '', icon: '/icon-192.png', badge: '/icon-192.png',
-    dir: 'rtl', lang: 'ar', data: { job: d.job || '' }
+    dir: 'rtl', lang: 'ar', data: { job: d.job || '', branch: d.branch || '' }
   });
 });
 self.addEventListener('notificationclick', function (event) {
   event.notification.close();
   var job = (event.notification.data && event.notification.data.job) || '';
-  var url = '/?open=rate' + (job ? '&job=' + encodeURIComponent(job) : '');
+  var branch = (event.notification.data && event.notification.data.branch) || '';
+  var url = '/?open=rate' + (job ? '&job=' + encodeURIComponent(job) : '') + (branch ? '&branch=' + encodeURIComponent(branch) : '');
   event.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (list) {
     for (var i = 0; i < list.length; i++) {
       if (list[i].url.indexOf(self.location.origin) === 0) { list[i].focus(); if (list[i].navigate) list[i].navigate(url); return; }

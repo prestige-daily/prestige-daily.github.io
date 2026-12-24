@@ -848,7 +848,7 @@ font-size:20px;line-height:1;padding:6px 8px;font-family:inherit}
     }
     btnBusy($('btn-rate-send'), true);
     call('rate', {token: S.token, jobId: P.id, qWork: RST.qWork, qTech: RST.qTech, qSup: RST.qSup,
-                  amountOk: RST.amountOk, amountSeen: claim, comment: $('rate-comment').value}).then(function(r){
+                  amountOk: RST.amountOk, amountSeen: claim, comment: $('rate-comment').value, branch: (P.branch || '')}).then(function(r){
       btnBusy($('btn-rate-send'), false);
       if (!r || !r.ok){ err.textContent = T('مش قادر أسجل التقييم، جرب تاني.', "Couldn't save your rating, please try again."); return; }
       $('rate-screen').classList.add('hide');
@@ -864,6 +864,7 @@ font-size:20px;line-height:1;padding:6px 8px;font-family:inherit}
     } catch (e) {}
   }
   function deepJob(){ try { return (window.BOOT && window.BOOT.open === 'rate') ? String(window.BOOT.job || '') : ''; } catch(e){ return ''; } }
+  function deepBranch(){ try { return (window.BOOT && window.BOOT.open === 'rate') ? String(window.BOOT.branch || '') : ''; } catch(e){ return ''; } }
   function showUpdateFailed(){
     var t = $('upd-toast'); if (!t) return;
     t.textContent = T('مش قادر أحدّث دلوقتي. جرّب تاني.', "Couldn't update right now. Try again.");
@@ -873,7 +874,7 @@ font-size:20px;line-height:1;padding:6px 8px;font-family:inherit}
   }
   function loadHome(){
     var wantJob = deepJob();
-    return call('home', {token: S.token, jobId: wantJob}).then(function(r){
+    return call('home', {token: S.token, jobId: wantJob, branch: deepBranch()}).then(function(r){
       if (!r || !r.ok){
         if (r && r.error === 'auth') { showLogin(); return; }
         if (S.data) { showUpdateFailed(); return; }
@@ -886,7 +887,7 @@ font-size:20px;line-height:1;padding:6px 8px;font-family:inherit}
       showHome();
       render(r);
       if (__wasHome && __y > 0) keepScrollAt(__y);
-      if (wantJob && r.pending) openRate();
+      if (wantJob && r.pending && String(r.pending.id) === String(wantJob)) openRate();
     }).catch(function(){
       if (S.data) { showUpdateFailed(); return; }
       showLogin(true); showUpdateFailed();
@@ -1080,7 +1081,7 @@ font-size:20px;line-height:1;padding:6px 8px;font-family:inherit}
   $('btn-lang-login').addEventListener('click', function(){ setLang(isEn() ? 'ar' : 'en'); });
 
   /* ===== النسخة الجديدة: بنقارن رقم نسختنا بالرقم المنشور في build.txt ===== */
-  var BUILD = 'b20261222-2237';
+  var BUILD = 'b20261224-1548';
   var BUILD_URL = 'https://prestige-daily.github.io/build.txt';
   function refreshNewBuildFlag(){
     var el = $('newver'); if (!el) return;
